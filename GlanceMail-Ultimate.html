@@ -1,0 +1,3081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GlanceMail Ultimate — R&amp;R Solutions Workspace Cockpit</title>
+  <meta name="theme-color" content="#2563EB" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS (LINEAR / SUPERHUMAN / FASTMAIL INSPIRED)
+       ========================================================================= */
+    :root {
+      --bg-primary: #FFFFFF;
+      --bg-secondary: #F8FAFC;
+      --bg-hover: #F1F5F9;
+      --bg-active: #EFF6FF;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --accent: #2563EB;
+      --accent-hover: #1D4ED8;
+      --accent-soft: #DBEAFE;
+      --danger: #DC2626;
+      --danger-soft: #FEE2E2;
+      --warning: #D97706;
+      --warning-soft: #FEF3C7;
+      --success: #059669;
+      --success-soft: #D1FAE5;
+      --purple: #7C3AED;
+      --purple-soft: #EDE9FE;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #0B1120;
+      --bg-secondary: #0F172A;
+      --bg-hover: #1E293B;
+      --bg-active: #172554;
+      --border: #1E293B;
+      --border-strong: #334155;
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --accent: #3B82F6;
+      --accent-hover: #60A5FA;
+      --accent-soft: rgba(59, 130, 246, 0.18);
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --warning: #FBBF24;
+      --warning-soft: rgba(251, 191, 36, 0.16);
+      --success: #34D399;
+      --success-soft: rgba(52, 211, 153, 0.16);
+      --purple: #A78BFA;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+    }
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .hidden { display: none !important; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mono { font-family: var(--font-mono); }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+
+    /* Common Buttons & Badges */
+    .btn {
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+    }
+    .btn:hover { background: var(--bg-hover); }
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-danger {
+      background: var(--danger);
+      color: #FFFFFF;
+      border-color: var(--danger);
+    }
+    .btn-danger:hover { opacity: 0.9; }
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 5px 8px;
+    }
+    .btn-ghost:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+    .btn-icon { width: 30px; height: 30px; padding: 0; border-radius: var(--radius-sm); color: var(--text-secondary); }
+    .btn-icon:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+    .badge-neutral { background: var(--bg-hover); color: var(--text-secondary); border: 1px solid var(--border); }
+    .badge-accent { background: var(--accent-soft); color: var(--accent); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); }
+    .badge-success { background: var(--success-soft); color: var(--success); }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); }
+
+    .store-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .store-pill:hover { border-color: var(--accent); }
+
+    .input {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      outline: none;
+      font-size: 12.5px;
+    }
+    .input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+
+    /* =========================================================================
+       2. CLEAN-SLATE LAUNCH SCREEN
+       ========================================================================= */
+    #launch-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--bg-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .launch-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .launch-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0F172A, #2563EB);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.5px;
+    }
+    .scope-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .scope-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-secondary);
+      cursor: pointer;
+      font-size: 11.5px;
+    }
+    .scope-item:hover { border-color: var(--accent); }
+    .scope-item input { margin-top: 2px; accent-color: var(--accent); }
+
+    /* =========================================================================
+       3. MAIN WORKSPACE SHELL
+       ========================================================================= */
+    #app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+    /* Top 48px Command Bar */
+    .topbar {
+      height: 48px;
+      flex-shrink: 0;
+      background: var(--bg-primary);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      gap: 10px;
+      z-index: 20;
+    }
+    .topbar-left, .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .topbar-center {
+      flex: 1;
+      max-width: 540px;
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+    .search-box {
+      width: 100%;
+      height: 32px;
+      padding: 0 76px 0 30px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      font-size: 12.5px;
+      outline: none;
+    }
+    .search-box:focus { background: var(--bg-primary); border-color: var(--accent); }
+    .search-icon {
+      position: absolute;
+      left: 9px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .search-kbd {
+      position: absolute;
+      right: 6px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg-primary);
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .search-kbd:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Body Grid */
+    .workspace-body {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Far-Left 56px App Rail */
+    .app-rail {
+      width: 56px;
+      flex-shrink: 0;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0;
+      gap: 6px;
+      z-index: 15;
+    }
+    .rail-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      position: relative;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .rail-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .rail-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .rail-badge {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 4px;
+      border-radius: 99px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 9.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .rail-divider { width: 28px; height: 1px; background: var(--border); margin: 4px 0; }
+
+    /* Collapsible 235px Context Sidebar */
+    .context-sidebar {
+      width: 235px;
+      flex-shrink: 0;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 10px 8px;
+      gap: 12px;
+    }
+    .sidebar-section-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding: 0 8px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-item {
+      width: 100%;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-weight: 500;
+      font-size: 12.5px;
+    }
+    .nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .nav-item.active { background: var(--bg-active); color: var(--accent); font-weight: 600; }
+    .nav-item-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .nav-count {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 0 5px;
+      border-radius: 99px;
+    }
+    .nav-item.active .nav-count { color: var(--accent); }
+    .label-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Main Module Stage */
+    .main-stage {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      background: var(--bg-primary);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Mail Split View */
+    .mail-list-pane {
+      width: 360px;
+      flex-shrink: 0;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--bg-primary);
+    }
+    .pane-header {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-primary);
+      flex-shrink: 0;
+    }
+    .bulk-bar {
+      padding: 6px 12px;
+      background: var(--accent-soft);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .email-list {
+      flex: 1;
+      overflow-y: auto;
+    }
+    .email-row {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      transition: background 0.1s;
+    }
+    .email-row:hover { background: var(--bg-hover); }
+    .email-row.selected { background: var(--bg-active); border-left: 3px solid var(--accent); padding-left: 9px; }
+    .email-row.unread .row-sender, .email-row.unread .row-subject { font-weight: 700; color: var(--text-primary); }
+    .row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .row-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .row-sender { font-size: 12.5px; color: var(--text-secondary); display: flex; align-items: center; gap: 5px; min-width: 0; }
+    .row-date { font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
+    .row-subject { font-size: 12.5px; color: var(--text-secondary); }
+    .row-snippet { font-size: 11.5px; color: var(--text-muted); }
+    .row-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+
+    /* Reading Pane */
+    .reading-pane {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg-primary);
+    }
+    .reading-toolbar {
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .reading-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .ops-briefing-strip {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 11.5px;
+    }
+    .ops-field { display: flex; align-items: center; gap: 5px; }
+    .ops-field-label { color: var(--text-muted); font-weight: 600; font-size: 10.5px; text-transform: uppercase; }
+    .sticky-note-box {
+      background: var(--warning-soft);
+      border: 1px solid var(--warning);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sticky-note-box textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: vertical;
+      font-size: 12px;
+      color: var(--text-primary);
+    }
+    .email-body-card {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Tables (Vault Rollup, Contact Table, Files Hub) */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .data-table th {
+      text-align: left;
+      padding: 7px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+    }
+    .data-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .data-table tr:hover td { background: var(--bg-hover); }
+
+    /* Right Utility Rail (280px) */
+    .right-rail {
+      width: 280px;
+      flex-shrink: 0;
+      background: var(--bg-secondary);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 12px;
+      gap: 14px;
+    }
+    .utility-card {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Calendar, Docs, Chat, Files, Focus, Screener Modules */
+    .module-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .module-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 22px;
+    }
+    .cal-event-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      background: var(--bg-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .chat-layout {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .chat-msg {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .chat-composer {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      background: var(--bg-primary);
+    }
+
+    /* Slide-Over Unified Site Dossier Drawer */
+    #site-dossier-drawer {
+      position: fixed;
+      top: 48px;
+      right: 0;
+      bottom: 0;
+      width: 440px;
+      max-width: 100vw;
+      background: var(--bg-primary);
+      border-left: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-lg);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Minimizable Bottom-Right Compose Dock */
+    #compose-dock {
+      position: fixed;
+      right: 20px;
+      bottom: 0;
+      width: 540px;
+      max-width: calc(100vw - 20px);
+      background: var(--bg-primary);
+      border: 1px solid var(--border-strong);
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      box-shadow: var(--shadow-lg);
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+    }
+    #compose-dock.minimized .compose-body { display: none; }
+    .compose-header {
+      padding: 9px 14px;
+      background: #0F172A;
+      color: #FFFFFF;
+      border-radius: 9px 9px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+    .compose-body {
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 72vh;
+      overflow-y: auto;
+    }
+    .compose-field {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 5px;
+    }
+    .compose-field label { width: 48px; font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+    .compose-field input { flex: 1; border: none; outline: none; background: transparent; font-size: 12.5px; }
+    .compose-editor {
+      min-height: 160px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      outline: none;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .compose-editor:focus { border-color: var(--accent); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: 85vh;
+    }
+    .modal-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-footer {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--bg-secondary);
+    }
+
+    /* Command Palette */
+    .cmd-item {
+      width: 100%;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      color: var(--text-primary);
+    }
+    .cmd-item:hover, .cmd-item.active { background: var(--accent-soft); color: var(--accent); }
+
+    /* Toast */
+    #toast-container {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 1100px) {
+      .right-rail { display: none; }
+      .right-rail.force-open { display: flex; position: fixed; top: 48px; right: 0; bottom: 0; z-index: 40; box-shadow: var(--shadow-lg); }
+    }
+    @media (max-width: 860px) {
+      .context-sidebar { position: fixed; top: 48px; left: 56px; bottom: 0; z-index: 40; box-shadow: var(--shadow-lg); }
+      .context-sidebar.mobile-hidden { display: none; }
+      .mail-list-pane { width: 100%; }
+      .mail-list-pane.mobile-hidden { display: none; }
+      .reading-pane.mobile-hidden { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ==================== CLEAN-SLATE LAUNCH SCREEN ==================== -->
+  <div id="launch-screen">
+    <div class="launch-card">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div class="launch-logo">R&amp;R</div>
+        <div>
+          <h1 style="font-size:18px; font-weight:800; letter-spacing:-0.3px;">GlanceMail <span style="color:var(--accent);">Ultimate</span></h1>
+          <p style="font-size:12px; color:var(--text-muted);">R&amp;R Solutions Unified Google Workspace Cockpit</p>
+        </div>
+      </div>
+
+      <div class="badge badge-success" style="align-self:flex-start; padding:3px 10px;">
+        <span>●</span> 100% Client-Side • RAM-Only Tokens • Per-User Isolated
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <label for="launch-client-id" style="font-size:12px; font-weight:600;">Google OAuth 2.0 Public Client ID</label>
+        <input id="launch-client-id" class="input" type="text" placeholder="1234567890-abcdefg.apps.googleusercontent.com" />
+        <span style="font-size:11px; color:var(--text-muted);">Tokens &amp; Workspace data live strictly in browser RAM and wipe on tab close or Sign Out.</span>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <span style="font-size:11.5px; font-weight:700; color:var(--text-secondary);">Google Workspace Modules to Connect</span>
+        <div class="scope-grid">
+          <label class="scope-item">
+            <input type="checkbox" id="scope-gmail" checked />
+            <div><strong>Gmail</strong><br><span style="color:var(--text-muted); font-size:10.5px;">Read, Modify &amp; Send</span></div>
+          </label>
+          <label class="scope-item">
+            <input type="checkbox" id="scope-calendar" checked />
+            <div><strong>Calendar</strong><br><span style="color:var(--text-muted); font-size:10.5px;">Agenda &amp; Events</span></div>
+          </label>
+          <label class="scope-item">
+            <input type="checkbox" id="scope-drive" checked />
+            <div><strong>Docs &amp; Sheets</strong><br><span style="color:var(--text-muted); font-size:10.5px;">Drive, Docs &amp; Sheets</span></div>
+          </label>
+          <label class="scope-item">
+            <input type="checkbox" id="scope-chat" checked />
+            <div><strong>Google Chat</strong><br><span style="color:var(--text-muted); font-size:10.5px;">Spaces &amp; Messages</span></div>
+          </label>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button id="btn-launch-live" class="btn btn-primary" style="padding:10px; font-size:13px;">
+          Connect My Google Workspace Account
+        </button>
+        <button id="btn-launch-demo" class="btn" style="padding:9px; font-size:12.5px;">
+          Preview R&amp;R Solutions Demo Workspace
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN WORKSPACE SHELL ==================== -->
+  <div id="app-shell" class="hidden">
+    <!-- Top 48px Command Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btn-toggle-sidebar" class="btn-icon" title="Toggle Sidebar">☰</button>
+        <div style="display:flex; align-items:center; gap:7px;">
+          <div style="width:24px; height:24px; border-radius:6px; background:linear-gradient(135deg,#0F172A,#2563EB); color:#fff; font-weight:800; font-size:10px; display:flex; align-items:center; justify-content:center;">R&amp;R</div>
+          <span style="font-weight:800; font-size:13.5px; letter-spacing:-0.2px;">GlanceMail</span>
+        </div>
+        <span id="active-user-pill" class="badge badge-warning truncate" style="max-width:170px;">Demo Mode</span>
+      </div>
+
+      <div class="topbar-center">
+        <span class="search-icon">🔍</span>
+        <input id="global-search" class="search-box" type="text" placeholder="Search mail, store:#940, from:, has:attachment, is:unread..." />
+        <button id="btn-open-cmd" class="search-kbd" title="Open Command Palette (Cmd+K)">⌘K</button>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-eon-recap" class="btn btn-sm" title="1-Click End-of-Night Recap">📋 EON Recap</button>
+        <button id="btn-new-event" class="btn btn-sm" title="New Google Calendar Event">📅 New Event</button>
+        <button id="btn-toggle-right-rail" class="btn-icon" title="Toggle Right Agenda &amp; Tasks Rail">◫</button>
+        <button id="btn-theme-toggle" class="btn-icon" title="Toggle Light/Dark Mode">◐</button>
+        <button id="btn-shortcuts" class="btn-icon" title="Keyboard Shortcuts (?)">?</button>
+        <button id="btn-signout-open" class="btn btn-danger btn-sm" title="Sign Out &amp; Wipe RAM">Sign Out</button>
+      </div>
+    </header>
+
+    <!-- Workspace Body -->
+    <div class="workspace-body">
+      <!-- Far-Left 56px App Rail -->
+      <nav class="app-rail" aria-label="Workspace Modules">
+        <button class="rail-btn active" data-module="mail" title="Mail &amp; R&amp;R Ops Triage">
+          <span style="font-size:16px;">✉️</span>
+          <span id="rail-badge-mail" class="rail-badge hidden">0</span>
+        </button>
+        <button class="rail-btn" data-module="calendar" title="Google Calendar">
+          <span style="font-size:16px;">📅</span>
+        </button>
+        <button class="rail-btn" data-module="docs" title="Google Docs &amp; Sheets">
+          <span style="font-size:16px;">📄</span>
+        </button>
+        <button class="rail-btn" data-module="chat" title="Google Chat">
+          <span style="font-size:16px;">💬</span>
+          <span id="rail-badge-chat" class="rail-badge hidden">0</span>
+        </button>
+        <div class="rail-divider"></div>
+        <button class="rail-btn" data-module="files" title="All Files Hub (Attachments + Drive)">
+          <span style="font-size:16px;">🗂️</span>
+        </button>
+        <button class="rail-btn" data-module="focus" title="Focus &amp; Reply Queue (HEY)">
+          <span style="font-size:16px;">🎯</span>
+          <span id="rail-badge-focus" class="rail-badge hidden">0</span>
+        </button>
+        <button class="rail-btn" data-module="screener" title="The Screener (Unknown Senders)">
+          <span style="font-size:16px;">🛡️</span>
+          <span id="rail-badge-screener" class="rail-badge hidden">0</span>
+        </button>
+      </nav>
+
+      <!-- Collapsible 235px Context Sidebar -->
+      <aside id="context-sidebar" class="context-sidebar"></aside>
+
+      <!-- Main Stage -->
+      <main id="main-stage" class="main-stage"></main>
+
+      <!-- Collapsible 280px Right Utility Rail -->
+      <aside id="right-rail" class="right-rail"></aside>
+    </div>
+  </div>
+
+  <!-- ==================== UNIFIED SITE DOSSIER DRAWER ==================== -->
+  <aside id="site-dossier-drawer" class="hidden"></aside>
+
+  <!-- ==================== MINIMIZABLE COMPOSE DOCK ==================== -->
+  <div id="compose-dock" class="hidden">
+    <div class="compose-header">
+      <span id="compose-title">New Message</span>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button id="btn-compose-min" style="color:#CBD5E1; padding:2px 6px;" title="Minimize/Expand">—</button>
+        <button id="btn-compose-close" style="color:#CBD5E1; padding:2px 6px;" title="Close &amp; Save Draft">✕</button>
+      </div>
+    </div>
+    <div class="compose-body">
+      <div class="compose-field">
+        <label>To</label>
+        <input id="cmp-to" type="text" placeholder="recipient@rr-solutions.us" />
+        <button id="btn-toggle-cc" class="btn-ghost btn-sm" style="font-size:11px;">CC/BCC</button>
+      </div>
+      <div id="cmp-cc-row" class="compose-field hidden">
+        <label>CC</label>
+        <input id="cmp-cc" type="text" placeholder="cc@rr-solutions.us" />
+      </div>
+      <div id="cmp-bcc-row" class="compose-field hidden">
+        <label>BCC</label>
+        <input id="cmp-bcc" type="text" placeholder="bcc@rr-solutions.us" />
+      </div>
+      <div class="compose-field">
+        <label>Subject</label>
+        <input id="cmp-subject" type="text" placeholder="Subject" />
+      </div>
+
+      <!-- Formatting & Snippets Bar -->
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+        <div style="display:flex; gap:3px;">
+          <button class="btn-ghost btn-sm" data-fmt="bold" title="Bold"><b>B</b></button>
+          <button class="btn-ghost btn-sm" data-fmt="italic" title="Italic"><i>I</i></button>
+          <button class="btn-ghost btn-sm" data-fmt="underline" title="Underline"><u>U</u></button>
+          <button class="btn-ghost btn-sm" data-fmt="insertUnorderedList" title="Bullet List">• List</button>
+        </div>
+        <div style="display:flex; gap:4px; align-items:center;">
+          <select id="cmp-snippet" class="input" style="padding:3px 6px; font-size:11px; width:auto;">
+            <option value="">+ R&amp;R Snippet...</option>
+            <option value="gc-eon">Golden Corral EON Update</option>
+            <option value="az-esc">AutoZone Missing Equipment Escalation</option>
+            <option value="dispatch">Tech Dispatch Confirmation</option>
+            <option value="readiness">Store Readiness Check</option>
+          </select>
+          <select id="cmp-drive-insert" class="input" style="padding:3px 6px; font-size:11px; width:auto;">
+            <option value="">+ Drive Link...</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="cmp-editor" class="compose-editor" contenteditable="true"></div>
+
+      <div id="cmp-attachments-bar" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding-top:4px; border-top:1px solid var(--border);">
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button id="btn-cmp-send" class="btn btn-primary btn-sm">Send</button>
+          <select id="cmp-send-later" class="input" style="padding:3px 6px; font-size:11px; width:auto;" title="Send Later">
+            <option value="now">Send Now</option>
+            <option value="1h">Send in 1h</option>
+            <option value="tomorrow">Tomorrow 8:00 AM</option>
+          </select>
+          <label style="display:flex; align-items:center; gap:4px; font-size:11px; color:var(--text-secondary); cursor:pointer;">
+            <input type="checkbox" id="cmp-remind-noreply" /> Remind if no reply (4h)
+          </label>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <label class="btn btn-sm" style="cursor:pointer;">
+            📎 Attach <input id="cmp-file-input" type="file" multiple class="hidden" />
+          </label>
+          <button id="btn-cmp-discard" class="btn-ghost btn-sm" style="color:var(--danger);">Discard</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: COMMAND PALETTE (CMD+K) ==================== -->
+  <div id="modal-cmd" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:500px;">
+      <div style="padding:10px 14px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:8px;">
+        <span>⌘</span>
+        <input id="cmd-input" type="text" placeholder="Type a command or jump to module..." style="flex:1; border:none; outline:none; background:transparent; font-size:13.5px;" />
+        <button class="btn-ghost btn-sm" data-close-modal="modal-cmd">Esc</button>
+      </div>
+      <div id="cmd-list" style="padding:8px; max-height:340px; overflow-y:auto; display:flex; flex-direction:column; gap:2px;"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: NEW / EMAIL-TO-CALENDAR EVENT ==================== -->
+  <div id="modal-event" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span>📅 Schedule Google Calendar Event</span>
+        <button class="btn-icon" data-close-modal="modal-event">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label style="font-size:11.5px; font-weight:600;">Event Title</label>
+          <input id="ev-title" class="input" type="text" placeholder="Golden Corral #940 DMB Revisit" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div>
+            <label style="font-size:11.5px; font-weight:600;">Start</label>
+            <input id="ev-start" class="input" type="datetime-local" />
+          </div>
+          <div>
+            <label style="font-size:11.5px; font-weight:600;">End</label>
+            <input id="ev-end" class="input" type="datetime-local" />
+          </div>
+        </div>
+        <div>
+          <label style="font-size:11.5px; font-weight:600;">Location / Store #</label>
+          <input id="ev-location" class="input" type="text" placeholder="Store #940 — 1420 N Market St" />
+        </div>
+        <div>
+          <label style="font-size:11.5px; font-weight:600;">Description / Notes</label>
+          <textarea id="ev-desc" class="input" rows="3" placeholder="Tech assignment, ticket ID, POC phone..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close-modal="modal-event">Cancel</button>
+        <button id="btn-save-event" class="btn btn-primary">Save to Calendar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EON RECAP BUILDER ==================== -->
+  <div id="modal-eon" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:620px;">
+      <div class="modal-header">
+        <span>📋 1-Click End-of-Night (EON) Recap Builder</span>
+        <button class="btn-icon" data-close-modal="modal-eon">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm" data-eon-tpl="shift">Daily Shift Handoff</button>
+          <button class="btn btn-sm" data-eon-tpl="gc">Golden Corral DMB EON</button>
+          <button class="btn btn-sm" data-eon-tpl="az">AutoZone Exceptions</button>
+        </div>
+        <textarea id="eon-textarea" class="input mono" rows="12" style="font-size:12px; line-height:1.5;"></textarea>
+      </div>
+      <div class="modal-footer" style="flex-wrap:wrap;">
+        <button id="btn-eon-copy" class="btn btn-sm">📋 Copy</button>
+        <button id="btn-eon-doc" class="btn btn-sm">📄 Export to Google Doc</button>
+        <button id="btn-eon-chat" class="btn btn-sm">💬 Post to Chat</button>
+        <button id="btn-eon-email" class="btn btn-primary btn-sm">✉️ Send via Gmail</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SIGN OUT & WIPE ==================== -->
+  <div id="modal-signout" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-header">
+        <span style="color:var(--danger);">Sign Out &amp; Wipe Session</span>
+        <button class="btn-icon" data-close-modal="modal-signout">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12.5px; color:var(--text-secondary);">
+          Active session: <strong id="signout-user-label" style="color:var(--text-primary);">Demo Mode</strong>.
+          Signing out revokes your live Google OAuth token and immediately clears all emails, calendar events, Drive files, and Chat messages from browser RAM.
+        </p>
+        <label style="display:flex; align-items:flex-start; gap:8px; padding:10px; border:1px solid var(--border); border-radius:var(--radius-md); background:var(--bg-secondary); cursor:pointer;">
+          <input type="checkbox" id="chk-wipe-local" style="margin-top:2px; accent-color:var(--danger);" />
+          <span style="font-size:12px;">
+            <strong>Also wipe my saved Shift Tasks, Sticky Notes &amp; Settings</strong><br>
+            <span style="color:var(--text-muted); font-size:11px;">Recommended on shared workstations. Leaves other teammates' isolated data untouched.</span>
+          </span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close-modal="modal-signout">Cancel</button>
+        <button id="btn-confirm-signout" class="btn btn-danger">Sign Out &amp; Wipe Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: KEYBOARD SHORTCUTS ==================== -->
+  <div id="modal-shortcuts" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:460px;">
+      <div class="modal-header">
+        <span>⌨️ Keyboard Shortcuts</span>
+        <button class="btn-icon" data-close-modal="modal-shortcuts">✕</button>
+      </div>
+      <div class="modal-body" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px;">
+        <div><strong>Cmd/Ctrl + K</strong> — Command Palette</div>
+        <div><strong>/</strong> — Focus Universal Search</div>
+        <div><strong>j / k</strong> — Next / Prev Email</div>
+        <div><strong>c</strong> — Compose New Email</div>
+        <div><strong>r / a / f</strong> — Reply / All / Forward</div>
+        <div><strong>e / #</strong> — Archive / Trash</div>
+        <div><strong>s</strong> — Star / Unstar</div>
+        <div><strong>h</strong> — Snooze Email</div>
+        <div><strong>l</strong> — Tag Reply Later</div>
+        <div><strong>b</strong> — Tag Set Aside</div>
+        <div><strong>t</strong> — Pin as Shift Task</div>
+        <div><strong>?</strong> — Toggle Shortcuts</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <script>
+    (() => {
+      // =========================================================================
+      // 1. CONFIGURATION, RAM-ONLY SESSION & PER-EMAIL ISOLATION
+      // =========================================================================
+      const DEFAULT_CLIENT_ID = ''; // Optional: Pre-fill your R&R Solutions public OAuth Client ID
+      const PUBLIC_CLIENT_ID_KEY = 'glancemail_ultimate_public_client_id';
+      const THEME_KEY = 'glancemail_ultimate_theme';
+
+      // Strictly RAM-only variables (NEVER persisted to localStorage/sessionStorage/IndexedDB)
+      let sessionToken = null;
+      let currentUserEmail = null;
+      let undoTimer = null;
+
+      const uKey = (suffix) => `glancemail_ops_${currentUserEmail || 'demo'}_${suffix}`;
+      const loadJSON = (key, fallback) => {
+        try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; }
+        catch { return fallback; }
+      };
+      const saveJSON = (key, val) => {
+        if (!currentUserEmail) return;
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+      };
+
+      const state = {
+        mode: 'clean', // 'clean' | 'demo' | 'live'
+        activeModule: 'mail', // mail | calendar | docs | chat | files | focus | screener
+        mailView: 'signal', // signal | action | walmart | gc | autozone | musa | internal | telecom | vault | reply_later | set_aside | waiting | drafts | sent | snoozed | starred | archive | trash | label:<id>
+        selectedEmailId: null,
+        selectedIds: new Set(),
+        searchQuery: '',
+        activeDocId: null,
+        docFilter: 'all',
+        activeChatSpace: null,
+        chatError: null,
+        activeDossierStore: null,
+        rightRailOpen: true,
+
+        // RAM-only Workspace Data
+        emails: [],
+        calendarEvents: [],
+        driveFiles: [],
+        chatSpaces: [],
+        chatMessages: {}, // spaceName -> []
+
+        // Per-User Isolated Personal State
+        tasks: [],
+        notes: {}, // emailId -> string
+        renamedSubjects: {}, // emailId -> string
+        screenerDecisions: {}, // senderEmail -> 'in' | 'vault' | 'block'
+        replyLaterIds: new Set(),
+        setAsideIds: new Set(),
+        waitingMap: {}, // emailId -> { dueAt, label }
+        snoozedMap: {}, // emailId -> untilISO
+        drafts: [],
+        labels: [
+          { id: 'lbl-esc', name: 'Escalation', color: '#DC2626' },
+          { id: 'lbl-loa', name: 'LOA / Permit', color: '#2563EB' },
+          { id: 'lbl-parts', name: 'Parts / RMA', color: '#D97706' }
+        ],
+        emailLabels: {} // emailId -> [labelId]
+      };
+
+      function loadUserPersonalState(userKey) {
+        currentUserEmail = userKey;
+        state.tasks = loadJSON(uKey('tasks'), userKey === 'demo' ? [
+          { id: 't-1', store: '940', title: 'Confirm replacement screen & Joseph Dusset revisit for GC #940', priority: 'Urgent', done: false },
+          { id: 't-2', store: '10089', title: 'Ship missing 15ft Cat6 & PoE injector for AutoZone #10089', priority: 'High', done: false },
+          { id: 't-3', store: '', title: 'Return missed 3CX call to Golden Corral (+1 919-881-4565)', priority: 'Call Back', done: false }
+        ] : []);
+        state.notes = loadJSON(uKey('notes'), {});
+        state.renamedSubjects = loadJSON(uKey('renamed'), {});
+        state.screenerDecisions = loadJSON(uKey('screener'), {});
+        state.replyLaterIds = new Set(loadJSON(uKey('reply_later'), userKey === 'demo' ? ['rr-2', 'rr-4'] : []));
+        state.setAsideIds = new Set(loadJSON(uKey('set_aside'), userKey === 'demo' ? ['rr-3'] : []));
+        state.waitingMap = loadJSON(uKey('waiting'), userKey === 'demo' ? { 'rr-5': { dueAt: Date.now() - 3600000, label: 'No reply > 4h' } } : {});
+        state.snoozedMap = loadJSON(uKey('snoozed'), {});
+        state.drafts = loadJSON(uKey('drafts'), []);
+        state.labels = loadJSON(uKey('labels'), state.labels);
+        state.emailLabels = loadJSON(uKey('email_labels'), userKey === 'demo' ? { 'rr-2': ['lbl-esc'], 'rr-4': ['lbl-parts'] } : {});
+      }
+
+      function persistPersonalState() {
+        saveJSON(uKey('tasks'), state.tasks);
+        saveJSON(uKey('notes'), state.notes);
+        saveJSON(uKey('renamed'), state.renamedSubjects);
+        saveJSON(uKey('screener'), state.screenerDecisions);
+        saveJSON(uKey('reply_later'), [...state.replyLaterIds]);
+        saveJSON(uKey('set_aside'), [...state.setAsideIds]);
+        saveJSON(uKey('waiting'), state.waitingMap);
+        saveJSON(uKey('snoozed'), state.snoozedMap);
+        saveJSON(uKey('drafts'), state.drafts);
+        saveJSON(uKey('labels'), state.labels);
+        saveJSON(uKey('email_labels'), state.emailLabels);
+      }
+
+      window.addEventListener('beforeunload', () => {
+        sessionToken = null;
+        state.emails = [];
+        state.calendarEvents = [];
+        state.driveFiles = [];
+        state.chatSpaces = [];
+        state.chatMessages = {};
+      });
+
+      // =========================================================================
+      // 2. UTILITIES & R&R FIELD OPS PARSERS
+      // =========================================================================
+      const esc = (s = '') => String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
+      function copyText(text, label = 'Copied to clipboard') {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast(label); }
+        catch { showToast('Copy failed'); }
+        document.body.removeChild(ta);
+      }
+
+      function showToast(msg, actionLabel = null, actionFn = null, duration = 3500) {
+        const box = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.innerHTML = `<span>${esc(msg)}</span>`;
+        if (actionLabel && actionFn) {
+          const btn = document.createElement('button');
+          btn.className = 'btn btn-primary btn-sm';
+          btn.textContent = actionLabel;
+          btn.onclick = () => { actionFn(); el.remove(); };
+          el.appendChild(btn);
+        }
+        box.appendChild(el);
+        setTimeout(() => el.remove(), duration);
+      }
+
+      function fmtRelDate(iso) {
+        const d = new Date(iso);
+        const diffMin = Math.round((Date.now() - d.getTime()) / 60000);
+        if (diffMin < 1) return 'Just now';
+        if (diffMin < 60) return `${diffMin}m`;
+        const diffH = Math.round(diffMin / 60);
+        if (diffH < 24) return `${diffH}h`;
+        return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+      }
+
+      function enrichEmail(raw) {
+        const text = `${raw.subject || ''} ${raw.body || ''}`;
+        // Command Center Unmasker
+        let displaySender = raw.rawFrom || 'Unknown';
+        let senderEmail = (displaySender.match(/<([^>]+)>/) || [])[1] || displaySender;
+        let viaCC = false;
+        const ccMatch = displaySender.match(/^['"]?([^'"<]+?)['"]?\s+via\s+Command Center/i);
+        if (ccMatch) {
+          displaySender = ccMatch[1].trim();
+          viaCC = true;
+        } else {
+          displaySender = displaySender.replace(/<[^>]+>/g, '').replace(/['"]/g, '').trim() || senderEmail;
+        }
+
+        // Ticket & Store Extraction
+        const ticket = (text.match(/\[fieldsupport:(\d+)\]/i) || text.match(/WO#?(\d{5,7})/i) || [])[1] || '';
+        const stores = [...new Set([...text.matchAll(/(?:Store\s*#?|GC\s*#|AZ\s*#|MUSA\s*#|WM\s*#|#)(\d{3,5})\b/gi)].map(m => m[1]))];
+        const phone = (text.match(/(\+?1?[-.\s]?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4})/) || [])[1] || '';
+        const techMatch = text.match(/\b(Joseph Dusset|Ayo David|Derrick Dowden|Worren Scott|Steve Collins)\b/i);
+        const tech = techMatch ? techMatch[1] : '';
+        const windowMatch = text.match(/(\d{1,2}:\d{2}\s*(?:AM|PM)\s*-\s*\d{1,2}:\d{2}\s*(?:AM|PM)|\d{1,2}\/\d{1,2}\/\d{2,4}\s*@\s*\d{1,2}:\d{2}\s*(?:AM|PM))/i);
+        const installWindow = windowMatch ? windowMatch[1] : '';
+
+        // Auto-Notices Shield
+        const isAutoNotice = /(24-hour notice|48-hour notice|amazon sign-in|one-time password|verify your sign-in)/i.test(text);
+        const noticeType = /24-hour/i.test(text) ? '24-Hr Notice' : /48-hour/i.test(text) ? '48-Hr Notice' : /amazon|otp/i.test(text) ? 'OTP / Security' : '';
+        const deviceCount = (text.match(/(\d+)\s*(?:devices|registers|screens|terminals)/i) || [])[1] || '';
+
+        // Account Stream Classification
+        let account = 'internal';
+        if (/wal-?mart|sam'?s club/i.test(text)) account = 'walmart';
+        else if (/golden corral|\bdmb\b/i.test(text)) account = 'gc';
+        else if (/autozone|\bazns\b/i.test(text)) account = 'autozone';
+        else if (/murphy usa|\bmusa\b/i.test(text)) account = 'musa';
+        else if (/3cx|missed call|voicemail|teams/i.test(text)) account = 'telecom';
+
+        // Action & SLA Detection
+        const isAction = !isAutoNotice && /(urgent|missing|revisit|escalat|broken|failed|no show|missed call|action required|asap|exception)/i.test(text);
+        const ageHours = Math.max(0, (Date.now() - new Date(raw.date).getTime()) / 3600000);
+        const slaRisk = isAction && raw.unread && ageHours >= 2;
+
+        // Spy Pixel Detection
+        const trackersBlocked = raw.hasTracker || /(open\.pixel|track\.hubspot|mailtrack|1x1\.gif)/i.test(raw.body || '');
+
+        return {
+          ...raw,
+          displaySender,
+          senderEmail: senderEmail.toLowerCase(),
+          viaCC,
+          ticket,
+          stores,
+          phone,
+          tech,
+          installWindow,
+          isAutoNotice,
+          noticeType,
+          deviceCount,
+          account,
+          isAction,
+          ageHours,
+          slaRisk,
+          trackersBlocked
+        };
+      }
+
+      // =========================================================================
+      // 3. R&R SOLUTIONS DEMO WORKSPACE DATA (ALL 5 MODULES)
+      // =========================================================================
+      function loadDemoWorkspace() {
+        const now = Date.now();
+        const hrsAgo = (h) => new Date(now - h * 3600000).toISOString();
+        const hrsFromNow = (h) => new Date(now + h * 3600000).toISOString();
+
+        const rawEmails = [
+          {
+            id: 'rr-1', rawFrom: "'Dustin Chevallier' via Command Center Support <command_center@rr-solutions.us>",
+            subject: "[fieldsupport:218127] Wal-Mart #04230 — Overnight Refresh Cutover Confirmed",
+            date: hrsAgo(0.6), unread: true, starred: true, archived: false, trash: false, sent: false,
+            attachments: [{ name: 'WM_04230_Cutover_Checklist.pdf', size: '412 KB' }],
+            body: `Team,\n\nStore #04230 cutover is green-lit for tonight.\nAssigned Tech: Worren Scott\nInstall Window: 10:00 PM - 04:00 AM\nOn-Site POC: Marcus Hill (479-555-0194)\n\nPlease make sure the 14 registers report online before 04:00 AM handoff.`
+          },
+          {
+            id: 'rr-2', rawFrom: "'Steve Collins' via Command Center Support <command_center@rr-solutions.us>",
+            subject: "[fieldsupport:218144] URGENT: Golden Corral #940 DMB Screen #3 Dead on Arrival",
+            date: hrsAgo(3.2), unread: true, starred: true, archived: false, trash: false, sent: false,
+            attachments: [{ name: 'GC_940_DOA_Photo.jpg', size: '1.8 MB' }],
+            body: `Action Required — Golden Corral #940 (1420 N Market St).\n\nTech Joseph Dusset mounted 4 of 5 DMB displays, but Screen #3 is DOA (no backlight). Store Manager Elena Vance (919-555-0142) wants a revisit tomorrow morning.\nInstall Window: 07:00 AM - 10:00 AM\n\nCan we expedite a replacement panel and confirm Joseph Dusset for the revisit?`
+          },
+          {
+            id: 'rr-3', rawFrom: "Phil Parker <phil.parker@rr-solutions.us>",
+            subject: "Golden Corral FY26 DMB - Site Contacts & Schedule (Week 51)",
+            date: hrsAgo(5.5), unread: false, starred: false, archived: false, trash: false, sent: false,
+            attachments: [{ name: 'GC_FY26_Site_Contacts.xlsx', size: '84 KB' }],
+            siteContacts: [
+              { store: '940', city: 'Raleigh, NC', poc: 'Elena Vance', phone: '919-555-0142', tech: 'Joseph Dusset', window: 'Dec 18 07:00 AM' },
+              { store: '873', city: 'Charlotte, NC', poc: 'Derek Shaw', phone: '704-555-0188', tech: 'Ayo David', window: 'Dec 18 08:00 AM' },
+              { store: '2694', city: 'Fayetteville, AR', poc: 'Tanya Brooks', phone: '479-555-0119', tech: 'Derrick Dowden', window: 'Dec 19 06:30 AM' }
+            ],
+            body: `Here is the locked Week 51 Golden Corral DMB contact roster. Keep this handy for tonight's EON check-ins.`
+          },
+          {
+            id: 'rr-4', rawFrom: "'Ayo David' via Command Center Support <command_center@rr-solutions.us>",
+            subject: "[fieldsupport:218159] AutoZone #10089 AZNS — Missing PoE Injector & 15ft Cat6",
+            date: hrsAgo(4.5), unread: true, starred: false, archived: false, trash: false, sent: false,
+            attachments: [],
+            body: `Command Center,\n\nI am on site at AutoZone #10089. The AZNS kit shipped without the PoE injector and 15ft Cat6 patch cable. Store POC Carlos Mendez (214-555-0177) confirmed nothing else arrived via FedEx.\n\nPlease escalate missing equipment ASAP so I can close out before 5:00 PM.`
+          },
+          {
+            id: 'rr-5', rawFrom: "Aaron Gonzales <aaron.gonzales@rr-solutions.us>",
+            subject: "Murphy USA #8760 — Canopy AP Mounting Permit Pending",
+            date: hrsAgo(6.0), unread: false, starred: false, archived: false, trash: false, sent: false,
+            attachments: [{ name: 'MUSA_8760_LOA.pdf', size: '290 KB' }],
+            body: `Waiting on Murphy USA corporate to sign off on the #8760 canopy lift permit. Tech Derrick Dowden is on standby. Follow up if we don't hear back within 4 hours.`
+          },
+          {
+            id: 'rr-6', rawFrom: "3CX Phone System <noreply@3cx.rr-solutions.us>",
+            subject: "Missed Call from Golden Corral Corp (+1 919-881-4565)",
+            date: hrsAgo(1.2), unread: true, starred: false, archived: false, trash: false, sent: false,
+            attachments: [{ name: 'Voicemail_9198814565.wav', size: '320 KB' }],
+            body: `Missed Call Alert (3CX Queue: Field Support)\nCaller: +1 919-881-4565 (Golden Corral Facilities)\nDuration: 00:42 Voicemail left regarding Store #940 revisit window.`
+          },
+          {
+            id: 'rr-7', rawFrom: "Wal-Mart Deployment Bot <notices@walmart-refresh.com>",
+            subject: "24-Hour Notice: Wal-Mart #04230 POS Refresh (14 devices)",
+            date: hrsAgo(2.0), unread: false, starred: false, archived: false, trash: false, sent: false,
+            attachments: [],
+            body: `Automated 24-Hour Notice for Store #04230. Scheduled refresh of 14 devices. Install Window: 10:00 PM - 04:00 AM.`
+          },
+          {
+            id: 'rr-8', rawFrom: "Wal-Mart Deployment Bot <notices@walmart-refresh.com>",
+            subject: "48-Hour Notice: Sam's Club #06412 Scan & Go Refresh (8 devices)",
+            date: hrsAgo(3.0), unread: false, starred: false, archived: false, trash: false, sent: false,
+            attachments: [],
+            body: `Automated 48-Hour Notice for Store #06412. Scheduled refresh of 8 devices. Install Window: 09:00 PM - 02:00 AM.`
+          },
+          {
+            id: 'rr-9', rawFrom: "Amazon Business <account-update@amazon.com>",
+            subject: "Amazon Sign-In: One-Time Password (OTP)",
+            date: hrsAgo(7.0), unread: false, starred: false, archived: false, trash: false, sent: false,
+            attachments: [],
+            body: `Your One-Time Password (OTP) is 492817. Do not share this code.`
+          },
+          {
+            id: 'rr-10', rawFrom: "Vendor Sales <alex@rackmount-pro.io>",
+            subject: "Q1 Bulk Discount on Field Tech Toolkits",
+            date: hrsAgo(1.5), unread: true, starred: false, archived: false, trash: false, sent: false,
+            hasTracker: true, isUnknownSender: true,
+            attachments: [],
+            body: `Hi there! We noticed R&R Solutions is expanding field deployments. Want 15% off bulk crimpers and cable testers?`
+          },
+          {
+            id: 'rr-11', rawFrom: "FedEx Logistics <alerts@fedex-freight-partner.com>",
+            subject: "New Account Onboarding — Freight Desk",
+            date: hrsAgo(2.5), unread: true, starred: false, archived: false, trash: false, sent: false,
+            isUnknownSender: true,
+            attachments: [],
+            body: `Welcome to FedEx Freight Priority Desk. Reply to confirm your dispatch contact.`
+          },
+          {
+            id: 'rr-12', rawFrom: "You <jmiller@rr-solutions.us>",
+            subject: "Re: [fieldsupport:218127] Wal-Mart #04230 — Overnight Refresh Cutover Confirmed",
+            date: hrsAgo(0.3), unread: false, starred: false, archived: false, trash: false, sent: true,
+            attachments: [],
+            body: `Confirmed, Worren Scott is briefed and has the cutover checklist. We will monitor online check-in at 03:30 AM.`
+          }
+        ];
+
+        state.emails = rawEmails.map(enrichEmail);
+
+        state.calendarEvents = [
+          {
+            id: 'ev-1', title: 'Daily R&R Command Center Standup', start: hrsFromNow(1), end: hrsFromNow(1.5),
+            location: 'Google Meet', meetLink: 'https://meet.google.com/rrs-ops-standup', account: 'internal',
+            description: 'Review active exceptions: GC #940, AZ #10089, MUSA #8760.'
+          },
+          {
+            id: 'ev-2', title: 'Golden Corral #940 — Replacement DMB Revisit', start: hrsFromNow(3), end: hrsFromNow(5),
+            location: 'Store #940 — 1420 N Market St, Raleigh, NC', meetLink: '', account: 'gc',
+            description: 'Tech: Joseph Dusset. POC: Elena Vance (919-555-0142). Swap DOA Screen #3.'
+          },
+          {
+            id: 'ev-3', title: 'AutoZone #10089 — AZNS Parts Escalation Call', start: hrsFromNow(4.5), end: hrsFromNow(5),
+            location: 'Google Meet', meetLink: 'https://meet.google.com/azns-parts-sync', account: 'autozone',
+            description: 'Expedite PoE injector + 15ft Cat6 with Ayo David & Carlos Mendez.'
+          },
+          {
+            id: 'ev-4', title: 'Wal-Mart #04230 — Overnight POS Refresh Window', start: hrsFromNow(13), end: hrsFromNow(19),
+            location: 'Store #04230', meetLink: '', account: 'walmart',
+            description: 'Tech: Worren Scott. 14 registers cutover.'
+          },
+          {
+            id: 'ev-5', title: 'Murphy USA #8760 — Canopy Permit Check-In', start: hrsFromNow(25), end: hrsFromNow(25.5),
+            location: 'Store #8760', meetLink: 'https://meet.google.com/musa-8760', account: 'musa',
+            description: 'Confirm corporate lift sign-off with Aaron Gonzales.'
+          }
+        ];
+
+        state.driveFiles = [
+          {
+            id: 'doc-1', name: 'Golden Corral FY26 DMB Rollout Playbook (#940, #873, #2694)',
+            mimeType: 'application/vnd.google-apps.document', modifiedTime: hrsAgo(2),
+            webViewLink: 'https://docs.google.com/document/d/demo-doc-1', owner: 'Phil Parker',
+            preview: `GOLDEN CORRAL FY26 DMB PLAYBOOK\n\n1. Pre-Install: Verify 5x mounting brackets and power drops.\n2. Store #940 Exception: Screen #3 DOA — RMA #RMA-94022 issued, revisit assigned to Joseph Dusset.\n3. EON Recap: Submit photo verification & serial numbers by 10:00 PM CST.`
+          },
+          {
+            id: 'sheet-1', name: 'AutoZone AZNS Active Exceptions Tracker (#10089)',
+            mimeType: 'application/vnd.google-apps.spreadsheet', modifiedTime: hrsAgo(1),
+            webViewLink: 'https://docs.google.com/spreadsheets/d/demo-sheet-1', owner: 'Dustin Chevallier',
+            sheetRows: [
+              ['Store #', 'Tech', 'Issue', 'Status', 'POC Phone'],
+              ['#10089', 'Ayo David', 'Missing PoE Injector & Cat6', 'Escalated', '214-555-0177'],
+              ['#04230', 'Worren Scott', 'Overnight POS Cutover (14 reg)', 'Scheduled', '479-555-0194'],
+              ['#8760', 'Derrick Dowden', 'Canopy AP Lift Permit', 'Waiting', '479-555-0160']
+            ]
+          },
+          {
+            id: 'doc-2', name: 'Wal-Mart #04230 Overnight Cutover SOP',
+            mimeType: 'application/vnd.google-apps.document', modifiedTime: hrsAgo(6),
+            webViewLink: 'https://docs.google.com/document/d/demo-doc-2', owner: 'Dustin Chevallier',
+            preview: `WAL-MART #04230 CUTOVER SOP\n\n- Check in with Night Manager Marcus Hill (479-555-0194).\n- Backup register config before swap.\n- Verify all 14 terminals ping Command Center before 04:00 AM.`
+          },
+          {
+            id: 'sheet-2', name: 'R&R Shift Handoff & EON Log — Dec 2026',
+            mimeType: 'application/vnd.google-apps.spreadsheet', modifiedTime: hrsAgo(4),
+            webViewLink: 'https://docs.google.com/spreadsheets/d/demo-sheet-2', owner: 'Command Center',
+            sheetRows: [
+              ['Date', 'Shift Lead', 'Open Exceptions', 'Completed Installs'],
+              ['Dec 17', 'J. Miller', 'GC #940, AZ #10089', '11'],
+              ['Dec 16', 'S. Collins', 'MUSA #8760', '14']
+            ]
+          }
+        ];
+
+        state.chatSpaces = [
+          { name: 'spaces/cmd-ops', displayName: '# Command Center Ops', unread: 2 },
+          { name: 'spaces/gc-fy26', displayName: '# Golden Corral FY26 Installs', unread: 1 },
+          { name: 'spaces/az-dispatch', displayName: '# AutoZone Dispatch', unread: 0 },
+          { name: 'spaces/dm-dustin', displayName: 'Dustin Chevallier (DM)', unread: 0 }
+        ];
+
+        state.chatMessages = {
+          'spaces/cmd-ops': [
+            { id: 'cm-1', sender: 'Dustin Chevallier', time: hrsAgo(1.8), text: 'Heads up team — Wal-Mart #04230 cutover is confirmed for 10 PM tonight with Worren Scott.' },
+            { id: 'cm-2', sender: 'Steve Collins', time: hrsAgo(0.7), text: 'Golden Corral #940 needs a replacement screen dispatched ASAP. Joseph Dusset can revisit tomorrow 7 AM.' }
+          ],
+          'spaces/gc-fy26': [
+            { id: 'cm-3', sender: 'Phil Parker', time: hrsAgo(2.2), text: 'Updated the Week 51 Site Contacts sheet for #940, #873, and #2694. Please check before EON.' }
+          ],
+          'spaces/az-dispatch': [
+            { id: 'cm-4', sender: 'Ayo David', time: hrsAgo(3.1), text: 'On site at AutoZone #10089 — missing PoE injector in the AZNS box. Sent ticket to Command Center.' }
+          ],
+          'spaces/dm-dustin': [
+            { id: 'cm-5', sender: 'Dustin Chevallier', time: hrsAgo(4.0), text: 'Can you include MUSA #8760 permit status in tonight’s EON recap?' }
+          ]
+        };
+
+        state.activeChatSpace = state.chatSpaces[0].name;
+        state.activeDocId = state.driveFiles[0].id;
+        state.selectedEmailId = state.emails[0].id;
+      }
+
+      // =========================================================================
+      // 4. LIVE GOOGLE WORKSPACE OAUTH 2.0 & REST API INTEGRATIONS
+      // =========================================================================
+      function startLiveOAuth() {
+        const clientId = document.getElementById('launch-client-id').value.trim();
+        if (!clientId) return showToast('Enter your Google OAuth 2.0 Public Client ID first.');
+        localStorage.setItem(PUBLIC_CLIENT_ID_KEY, clientId);
+
+        const scopes = [];
+        if (document.getElementById('scope-gmail').checked) {
+          scopes.push('https://www.googleapis.com/auth/gmail.modify', 'https://www.googleapis.com/auth/gmail.send');
+        }
+        if (document.getElementById('scope-calendar').checked) {
+          scopes.push('https://www.googleapis.com/auth/calendar.events');
+        }
+        if (document.getElementById('scope-drive').checked) {
+          scopes.push(
+            'https://www.googleapis.com/auth/drive.file',
+            'https://www.googleapis.com/auth/drive.readonly',
+            'https://www.googleapis.com/auth/documents',
+            'https://www.googleapis.com/auth/spreadsheets'
+          );
+        }
+        if (document.getElementById('scope-chat').checked) {
+          scopes.push(
+            'https://www.googleapis.com/auth/chat.spaces.readonly',
+            'https://www.googleapis.com/auth/chat.messages.readonly',
+            'https://www.googleapis.com/auth/chat.messages.create'
+          );
+        }
+        if (!scopes.length) return showToast('Select at least one Workspace module.');
+        if (!window.google?.accounts?.oauth2) return showToast('Google Identity Services is still loading...');
+
+        const client = google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: scopes.join(' '),
+          callback: async (resp) => {
+            if (resp.error) return showToast('OAuth Error: ' + resp.error);
+            sessionToken = resp.access_token;
+            state.mode = 'live';
+            await bootstrapLiveWorkspace();
+          }
+        });
+        client.requestAccessToken({ prompt: 'consent' });
+      }
+
+      async function apiFetch(url, opts = {}) {
+        const res = await fetch(url, {
+          ...opts,
+          headers: {
+            Authorization: `Bearer ${sessionToken}`,
+            'Content-Type': 'application/json',
+            ...(opts.headers || {})
+          }
+        });
+        if (!res.ok) {
+          const err = new Error(`HTTP ${res.status}`);
+          err.status = res.status;
+          throw err;
+        }
+        return res.json();
+      }
+
+      async function bootstrapLiveWorkspace() {
+        try {
+          const prof = await apiFetch('https://gmail.googleapis.com/gmail/v1/users/me/profile');
+          loadUserPersonalState((prof.emailAddress || 'workspace_user').toLowerCase());
+        } catch {
+          loadUserPersonalState('workspace_user');
+        }
+        document.getElementById('launch-screen').classList.add('hidden');
+        document.getElementById('app-shell').classList.remove('hidden');
+        updateUserPill();
+        showToast('Connected! Syncing Google Workspace...');
+
+        await Promise.allSettled([
+          syncLiveGmail(),
+          syncLiveCalendar(),
+          syncLiveDrive(),
+          syncLiveChat()
+        ]);
+        renderAll();
+      }
+
+      async function syncLiveGmail() {
+        if (!sessionToken) return;
+        const list = await apiFetch('https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=40&q=in:inbox');
+        const msgs = list.messages || [];
+        const details = await Promise.all(msgs.map(m =>
+          apiFetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${m.id}?format=full`).catch(() => null)
+        ));
+        state.emails = details.filter(Boolean).map(d => {
+          const headers = d.payload?.headers || [];
+          const h = (n) => (headers.find(x => x.name.toLowerCase() === n.toLowerCase()) || {}).value || '';
+          const body = extractGmailBody(d.payload) || d.snippet || '';
+          const atts = extractGmailAtts(d.payload);
+          return enrichEmail({
+            id: d.id,
+            threadId: d.threadId,
+            rawFrom: h('From'),
+            subject: h('Subject') || '(No Subject)',
+            date: new Date(Number(d.internalDate) || Date.now()).toISOString(),
+            unread: (d.labelIds || []).includes('UNREAD'),
+            starred: (d.labelIds || []).includes('STARRED'),
+            archived: !(d.labelIds || []).includes('INBOX'),
+            trash: (d.labelIds || []).includes('TRASH'),
+            sent: (d.labelIds || []).includes('SENT'),
+            attachments: atts,
+            body: body.trim()
+          });
+        });
+        if (state.emails.length && !state.selectedEmailId) state.selectedEmailId = state.emails[0].id;
+      }
+
+      function extractGmailBody(payload) {
+        if (!payload) return '';
+        if (payload.body?.data) {
+          try { return decodeURIComponent(escape(atob(payload.body.data.replace(/-/g, '+').replace(/_/g, '/')))); }
+          catch { return ''; }
+        }
+        if (payload.parts) {
+          const plain = payload.parts.find(p => p.mimeType === 'text/plain');
+          if (plain) return extractGmailBody(plain);
+          for (const p of payload.parts) {
+            const b = extractGmailBody(p);
+            if (b) return b;
+          }
+        }
+        return '';
+      }
+
+      function extractGmailAtts(payload, out = []) {
+        if (!payload) return out;
+        if (payload.filename) out.push({ name: payload.filename, size: payload.body?.size ? `${Math.round(payload.body.size/1024)} KB` : 'File' });
+        (payload.parts || []).forEach(p => extractGmailAtts(p, out));
+        return out;
+      }
+
+      async function syncLiveCalendar() {
+        if (!sessionToken) return;
+        const timeMin = new Date().toISOString();
+        const data = await apiFetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events?timeMin=${encodeURIComponent(timeMin)}&singleEvents=true&orderBy=startTime&maxResults=25`);
+        state.calendarEvents = (data.items || []).map(ev => ({
+          id: ev.id,
+          title: ev.summary || '(No Title)',
+          start: ev.start?.dateTime || ev.start?.date,
+          end: ev.end?.dateTime || ev.end?.date,
+          location: ev.location || '',
+          meetLink: ev.hangoutLink || '',
+          description: ev.description || '',
+          account: /golden corral/i.test(ev.summary) ? 'gc' : /autozone/i.test(ev.summary) ? 'autozone' : /wal-?mart/i.test(ev.summary) ? 'walmart' : 'internal'
+        }));
+      }
+
+      async function syncLiveDrive() {
+        if (!sessionToken) return;
+        const q = "(mimeType='application/vnd.google-apps.document' or mimeType='application/vnd.google-apps.spreadsheet') and trashed=false";
+        const data = await apiFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,mimeType,modifiedTime,webViewLink,owners)&orderBy=modifiedTime desc&pageSize=30`);
+        state.driveFiles = (data.files || []).map(f => ({
+          id: f.id,
+          name: f.name,
+          mimeType: f.mimeType,
+          modifiedTime: f.modifiedTime,
+          webViewLink: f.webViewLink,
+          owner: f.owners?.[0]?.displayName || 'Workspace'
+        }));
+        if (state.driveFiles.length) state.activeDocId = state.driveFiles[0].id;
+      }
+
+      async function syncLiveChat() {
+        if (!sessionToken) return;
+        try {
+          const data = await apiFetch('https://chat.googleapis.com/v1/spaces');
+          state.chatSpaces = (data.spaces || []).map(s => ({
+            name: s.name,
+            displayName: s.displayName || s.name,
+            unread: 0
+          }));
+          state.chatError = null;
+          if (state.chatSpaces.length) {
+            state.activeChatSpace = state.chatSpaces[0].name;
+            await loadLiveChatMessages(state.activeChatSpace);
+          }
+        } catch (err) {
+          state.chatError = err.status === 403
+            ? 'Google Chat API access is restricted by your Workspace Administrator (HTTP 403).'
+            : 'Unable to load Google Chat spaces right now.';
+        }
+      }
+
+      async function loadLiveChatMessages(spaceName) {
+        if (state.mode !== 'live' || !sessionToken) return;
+        try {
+          const data = await apiFetch(`https://chat.googleapis.com/v1/${spaceName}/messages?pageSize=25&orderBy=createTime desc`);
+          state.chatMessages[spaceName] = (data.messages || []).reverse().map(m => ({
+            id: m.name,
+            sender: m.sender?.displayName || 'Teammate',
+            time: m.createTime,
+            text: m.text || ''
+          }));
+        } catch {}
+      }
+
+      // =========================================================================
+      // 5. FILTERING & SEARCH ENGINE
+      // =========================================================================
+      function getScreenerEmails() {
+        return state.emails.filter(e => e.isUnknownSender && !state.screenerDecisions[e.senderEmail] && !e.trash);
+      }
+
+      function getFilteredEmails() {
+        const q = state.searchQuery.trim().toLowerCase();
+        const now = Date.now();
+        return state.emails.filter(e => {
+          // Screener gate
+          if (e.isUnknownSender && !state.screenerDecisions[e.senderEmail]) return false;
+          if (state.screenerDecisions[e.senderEmail] === 'block') return false;
+
+          // View filter
+          const v = state.mailView;
+          const isSnoozed = state.snoozedMap[e.id] && new Date(state.snoozedMap[e.id]).getTime() > now;
+          if (v === 'trash') { if (!e.trash) return false; }
+          else if (e.trash) return false;
+
+          if (v === 'archive') { if (!e.archived) return false; }
+          else if (v === 'sent') { if (!e.sent) return false; }
+          else if (v === 'starred') { if (!e.starred) return false; }
+          else if (v === 'snoozed') { if (!isSnoozed) return false; }
+          else if (v === 'reply_later') { if (!state.replyLaterIds.has(e.id)) return false; }
+          else if (v === 'set_aside') { if (!state.setAsideIds.has(e.id)) return false; }
+          else if (v === 'waiting') { if (!state.waitingMap[e.id]) return false; }
+          else if (v === 'vault') { if (!e.isAutoNotice && state.screenerDecisions[e.senderEmail] !== 'vault') return false; }
+          else if (v.startsWith('label:')) {
+            const lid = v.slice(6);
+            if (!(state.emailLabels[e.id] || []).includes(lid)) return false;
+          } else {
+            if (e.archived || e.sent || isSnoozed) return false;
+            if (e.isAutoNotice || state.screenerDecisions[e.senderEmail] === 'vault') return false;
+            if (v === 'action' && !e.isAction) return false;
+            if (['walmart','gc','autozone','musa','internal','telecom'].includes(v) && e.account !== v) return false;
+          }
+
+          // Search operators
+          if (q) {
+            const tokens = q.split(/\s+/);
+            const subj = (state.renamedSubjects[e.id] || e.subject).toLowerCase();
+            const hay = `${e.displaySender} ${e.senderEmail} ${subj} ${e.body} ${e.stores.join(' ')} ${e.ticket}`.toLowerCase();
+            for (const t of tokens) {
+              if (t.startsWith('from:')) { if (!`${e.displaySender} ${e.senderEmail}`.toLowerCase().includes(t.slice(5))) return false; }
+              else if (t.startsWith('store:')) { if (!e.stores.includes(t.slice(6).replace('#',''))) return false; }
+              else if (t === 'has:attachment') { if (!e.attachments?.length) return false; }
+              else if (t === 'is:unread') { if (!e.unread) return false; }
+              else if (t.startsWith('account:')) { if (e.account !== t.slice(8)) return false; }
+              else if (!hay.includes(t)) return false;
+            }
+          }
+          return true;
+        }).sort((a, b) => new Date(b.date) - new Date(a.date));
+      }
+
+      // =========================================================================
+      // 6. RENDER ENGINE
+      // =========================================================================
+      function updateUserPill() {
+        const pill = document.getElementById('active-user-pill');
+        if (state.mode === 'live') {
+          pill.className = 'badge badge-success truncate';
+          pill.textContent = currentUserEmail || 'Live Workspace';
+        } else {
+          pill.className = 'badge badge-warning truncate';
+          pill.textContent = 'Demo Workspace';
+        }
+      }
+
+      function updateRailBadges() {
+        document.querySelectorAll('.rail-btn').forEach(b => b.classList.toggle('active', b.dataset.module === state.activeModule));
+        const unreadMail = state.emails.filter(e => e.unread && !e.archived && !e.trash && !e.isAutoNotice && !(e.isUnknownSender && !state.screenerDecisions[e.senderEmail])).length;
+        const setBadge = (id, count) => {
+          const el = document.getElementById(id);
+          el.textContent = count;
+          el.classList.toggle('hidden', count <= 0);
+        };
+        setBadge('rail-badge-mail', unreadMail);
+        setBadge('rail-badge-focus', state.replyLaterIds.size);
+        setBadge('rail-badge-screener', getScreenerEmails().length);
+        const chatUnread = state.chatSpaces.reduce((acc, s) => acc + (s.unread || 0), 0);
+        setBadge('rail-badge-chat', chatUnread);
+      }
+
+      function renderContextSidebar() {
+        const sb = document.getElementById('context-sidebar');
+        if (state.activeModule === 'mail' || state.activeModule === 'focus' || state.activeModule === 'screener') {
+          const count = (fn) => state.emails.filter(fn).length;
+          const activeBase = (e) => !e.archived && !e.trash && !e.sent && !e.isAutoNotice && !(e.isUnknownSender && !state.screenerDecisions[e.senderEmail]);
+          const navBtn = (id, icon, label, c = 0) => `
+            <button class="nav-item ${state.activeModule === 'mail' && state.mailView === id ? 'active' : ''}" data-mail-view="${id}">
+              <span class="nav-item-left"><span>${icon}</span><span class="truncate">${label}</span></span>
+              ${c > 0 ? `<span class="nav-count">${c}</span>` : ''}
+            </button>`;
+
+          sb.innerHTML = `
+            <button id="btn-sidebar-compose" class="btn btn-primary" style="width:100%; padding:8px;">✏️ Compose</button>
+
+            <div>
+              <div class="sidebar-section-title">R&amp;R Ops Streams</div>
+              ${navBtn('signal', '📥', 'Signal Inbox', count(e => activeBase(e) && e.unread))}
+              ${navBtn('action', '⚡', 'Action &amp; Exceptions', count(e => activeBase(e) && e.isAction))}
+              ${navBtn('walmart', '🟦', "Wal-Mart / Sam's", count(e => activeBase(e) && e.account === 'walmart'))}
+              ${navBtn('gc', '🍽️', 'Golden Corral DMB', count(e => activeBase(e) && e.account === 'gc'))}
+              ${navBtn('autozone', '🟧', 'AutoZone AZNS', count(e => activeBase(e) && e.account === 'autozone'))}
+              ${navBtn('musa', '⛽', 'Murphy USA', count(e => activeBase(e) && e.account === 'musa'))}
+              ${navBtn('internal', '🏢', 'Internal &amp; Lead', count(e => activeBase(e) && e.account === 'internal'))}
+              ${navBtn('telecom', '📞', '3CX &amp; Teams', count(e => activeBase(e) && e.account === 'telecom'))}
+              ${navBtn('vault', '🗄️', 'Auto-Notices Vault', count(e => !e.trash && (e.isAutoNotice || state.screenerDecisions[e.senderEmail] === 'vault')))}
+            </div>
+
+            <div>
+              <div class="sidebar-section-title">HEY / Superhuman</div>
+              ${navBtn('reply_later', '🎯', 'Reply Later', state.replyLaterIds.size)}
+              ${navBtn('set_aside', '📌', 'Set Aside Pile', state.setAsideIds.size)}
+              ${navBtn('waiting', '⏳', 'Waiting / No-Reply', Object.keys(state.waitingMap).length)}
+            </div>
+
+            <div>
+              <div class="sidebar-section-title">Folders</div>
+              ${navBtn('drafts', '📝', 'Drafts', state.drafts.length)}
+              ${navBtn('sent', '📤', 'Sent', 0)}
+              ${navBtn('snoozed', '⏰', 'Snoozed', Object.keys(state.snoozedMap).length)}
+              ${navBtn('starred', '⭐', 'Starred', count(e => e.starred && !e.trash))}
+              ${navBtn('archive', '📦', 'Archive', 0)}
+              ${navBtn('trash', '🗑️', 'Trash', count(e => e.trash))}
+            </div>
+
+            <div>
+              <div class="sidebar-section-title">
+                <span>Labels</span>
+                <button id="btn-add-label" class="btn-ghost btn-sm" style="padding:0 4px;">+</button>
+              </div>
+              ${state.labels.map(l => `
+                <button class="nav-item ${state.mailView === 'label:' + l.id ? 'active' : ''}" data-mail-view="label:${l.id}">
+                  <span class="nav-item-left"><span class="label-dot" style="background:${l.color};"></span><span class="truncate">${esc(l.name)}</span></span>
+                </button>`).join('')}
+            </div>
+          `;
+
+          sb.querySelector('#btn-sidebar-compose')?.addEventListener('click', () => openCompose());
+          sb.querySelectorAll('[data-mail-view]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.activeModule = 'mail';
+              state.mailView = btn.dataset.mailView;
+              state.selectedIds.clear();
+              renderAll();
+            });
+          });
+          sb.querySelector('#btn-add-label')?.addEventListener('click', () => {
+            const name = 'Priority ' + (state.labels.length + 1);
+            state.labels.push({ id: 'lbl-' + Date.now(), name, color: '#7C3AED' });
+            persistPersonalState();
+            renderContextSidebar();
+            showToast(`Added label "${name}"`);
+          });
+        } else if (state.activeModule === 'calendar') {
+          sb.innerHTML = `
+            <button id="btn-sb-new-ev" class="btn btn-primary" style="width:100%; padding:8px;">+ New Event</button>
+            <div class="sidebar-section-title" style="margin-top:8px;">Accounts</div>
+            <div style="display:flex; flex-direction:column; gap:6px; padding:0 8px; font-size:12px;">
+              <div><span class="label-dot" style="display:inline-block; background:#2563EB;"></span> Wal-Mart / Sam's</div>
+              <div><span class="label-dot" style="display:inline-block; background:#D97706;"></span> Golden Corral DMB</div>
+              <div><span class="label-dot" style="display:inline-block; background:#DC2626;"></span> AutoZone AZNS</div>
+              <div><span class="label-dot" style="display:inline-block; background:#059669;"></span> Murphy USA</div>
+            </div>
+          `;
+          sb.querySelector('#btn-sb-new-ev')?.addEventListener('click', () => openEventModal());
+        } else if (state.activeModule === 'docs') {
+          sb.innerHTML = `
+            <button id="btn-new-gdoc" class="btn btn-primary" style="width:100%; padding:8px;">📄 New Google Doc</button>
+            <button id="btn-new-gsheet" class="btn" style="width:100%; padding:8px;">📊 New Google Sheet</button>
+            <div class="sidebar-section-title" style="margin-top:8px;">Filter</div>
+            ${['all','doc','sheet'].map(f => `
+              <button class="nav-item ${state.docFilter === f ? 'active' : ''}" data-doc-filter="${f}">
+                <span>${f === 'all' ? 'All Workspace Files' : f === 'doc' ? 'Google Docs' : 'Google Sheets'}</span>
+              </button>`).join('')}
+          `;
+          sb.querySelector('#btn-new-gdoc')?.addEventListener('click', () => createWorkspaceDoc('doc'));
+          sb.querySelector('#btn-new-gsheet')?.addEventListener('click', () => createWorkspaceDoc('sheet'));
+          sb.querySelectorAll('[data-doc-filter]').forEach(b => b.addEventListener('click', () => {
+            state.docFilter = b.dataset.docFilter;
+            renderAll();
+          }));
+        } else if (state.activeModule === 'chat') {
+          sb.innerHTML = `
+            <div class="sidebar-section-title">Google Chat Spaces</div>
+            ${state.chatSpaces.map(s => `
+              <button class="nav-item ${state.activeChatSpace === s.name ? 'active' : ''}" data-chat-space="${esc(s.name)}">
+                <span class="nav-item-left truncate">${esc(s.displayName)}</span>
+                ${s.unread ? `<span class="badge badge-accent">${s.unread}</span>` : ''}
+              </button>`).join('') || '<div style="padding:8px; color:var(--text-muted); font-size:12px;">No spaces loaded</div>'}
+          `;
+          sb.querySelectorAll('[data-chat-space]').forEach(b => b.addEventListener('click', async () => {
+            state.activeChatSpace = b.dataset.chatSpace;
+            const sp = state.chatSpaces.find(x => x.name === state.activeChatSpace);
+            if (sp) sp.unread = 0;
+            if (state.mode === 'live') await loadLiveChatMessages(state.activeChatSpace);
+            renderAll();
+          }));
+        } else if (state.activeModule === 'files') {
+          sb.innerHTML = `
+            <div class="sidebar-section-title">All Files Hub</div>
+            <p style="padding:0 8px; font-size:12px; color:var(--text-muted);">
+              Every email attachment and Google Drive Doc/Sheet in one searchable view.
+            </p>
+          `;
+        }
+      }
+
+      function renderRightRail() {
+        const rail = document.getElementById('right-rail');
+        rail.classList.toggle('hidden', !state.rightRailOpen);
+        if (!state.rightRailOpen) return;
+
+        const upcoming = state.calendarEvents.slice(0, 4);
+        const openTasks = state.tasks.filter(t => !t.done);
+
+        rail.innerHTML = `
+          <div class="utility-card">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <strong style="font-size:12px;">📅 Today's Agenda</strong>
+              <button class="btn-ghost btn-sm" id="rr-open-cal">View All</button>
+            </div>
+            ${upcoming.map(ev => `
+              <div style="padding:6px 8px; border-left:3px solid var(--accent); background:var(--bg-secondary); border-radius:4px; font-size:11.5px;">
+                <div style="font-weight:600;" class="truncate">${esc(ev.title)}</div>
+                <div style="color:var(--text-muted); font-size:10.5px;">${new Date(ev.start).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})} ${ev.location ? '• ' + esc(ev.location) : ''}</div>
+              </div>
+            `).join('') || '<div style="font-size:11.5px; color:var(--text-muted);">No upcoming events.</div>'}
+          </div>
+
+          <div class="utility-card">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <strong style="font-size:12px;">✅ Active Shift Tasks (${openTasks.length})</strong>
+            </div>
+            <div style="display:flex; gap:4px;">
+              <input id="rr-new-task" class="input" style="padding:4px 8px; font-size:11.5px;" placeholder="Add shift task..." />
+              <button id="rr-add-task-btn" class="btn btn-primary btn-sm">+</button>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              ${state.tasks.map(t => `
+                <div style="display:flex; align-items:flex-start; gap:6px; font-size:11.5px; opacity:${t.done ? 0.5 : 1};">
+                  <input type="checkbox" data-toggle-task="${t.id}" ${t.done ? 'checked' : ''} style="margin-top:2px; accent-color:var(--accent);" />
+                  <div style="flex:1; min-width:0;">
+                    <div style="${t.done ? 'text-decoration:line-through;' : ''}">${esc(t.title)}</div>
+                    ${t.store ? `<button class="store-pill" style="margin-top:2px;" data-open-store="${t.store}">#${t.store}</button>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        rail.querySelector('#rr-open-cal')?.addEventListener('click', () => { state.activeModule = 'calendar'; renderAll(); });
+        const addTask = () => {
+          const inp = rail.querySelector('#rr-new-task');
+          const val = inp.value.trim();
+          if (!val) return;
+          const store = (val.match(/#(\d{3,5})/) || [])[1] || '';
+          state.tasks.unshift({ id: 't-' + Date.now(), store, title: val, priority: 'Normal', done: false });
+          persistPersonalState();
+          renderRightRail();
+        };
+        rail.querySelector('#rr-add-task-btn')?.addEventListener('click', addTask);
+        rail.querySelector('#rr-new-task')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') addTask(); });
+        rail.querySelectorAll('[data-toggle-task]').forEach(chk => {
+          chk.addEventListener('change', () => {
+            const t = state.tasks.find(x => x.id === chk.dataset.toggleTask);
+            if (t) t.done = chk.checked;
+            persistPersonalState();
+            renderRightRail();
+          });
+        });
+        bindStorePills(rail);
+      }
+
+      function renderMainStage() {
+        const stage = document.getElementById('main-stage');
+        if (state.activeModule === 'mail') renderMailModule(stage);
+        else if (state.activeModule === 'calendar') renderCalendarModule(stage);
+        else if (state.activeModule === 'docs') renderDocsModule(stage);
+        else if (state.activeModule === 'chat') renderChatModule(stage);
+        else if (state.activeModule === 'files') renderFilesModule(stage);
+        else if (state.activeModule === 'focus') renderFocusModule(stage);
+        else if (state.activeModule === 'screener') renderScreenerModule(stage);
+      }
+
+      // -------------------- MODULE 1: MAIL & R&R OPS TRIAGE --------------------
+      function renderMailModule(stage) {
+        if (state.mailView === 'drafts') {
+          stage.innerHTML = `
+            <div class="module-container">
+              <div class="pane-header"><strong>📝 Drafts (${state.drafts.length})</strong></div>
+              <div class="module-scroll">
+                ${state.drafts.map(d => `
+                  <div class="cal-event-card">
+                    <div>
+                      <strong>${esc(d.subject || '(No Subject)')}</strong>
+                      <div style="font-size:11.5px; color:var(--text-muted);">To: ${esc(d.to || '—')} • Saved ${fmtRelDate(d.updatedAt)}</div>
+                    </div>
+                    <button class="btn btn-primary btn-sm" data-open-draft="${d.id}">Resume Draft</button>
+                  </div>
+                `).join('') || '<p style="color:var(--text-muted);">No saved drafts.</p>'}
+              </div>
+            </div>`;
+          stage.querySelectorAll('[data-open-draft]').forEach(b => b.addEventListener('click', () => {
+            const d = state.drafts.find(x => x.id === b.dataset.openDraft);
+            if (d) openCompose(d);
+          }));
+          return;
+        }
+
+        const list = getFilteredEmails();
+        const selected = list.find(e => e.id === state.selectedEmailId) || list[0] || null;
+        if (selected) state.selectedEmailId = selected.id;
+
+        const vaultRollup = state.mailView === 'vault' ? `
+          <div style="padding:10px 12px; border-bottom:1px solid var(--border); background:var(--bg-secondary);">
+            <div style="font-weight:700; font-size:11.5px; margin-bottom:6px;">🗄️ Auto-Notices Refresh Rollup</div>
+            <table class="data-table">
+              <thead><tr><th>Store</th><th>Notice</th><th>Devices</th><th>Time</th></tr></thead>
+              <tbody>
+                ${list.filter(e => e.isAutoNotice).map(e => `
+                  <tr>
+                    <td>${e.stores[0] ? `<button class="store-pill" data-open-store="${e.stores[0]}">#${e.stores[0]}</button>` : '—'}</td>
+                    <td><span class="badge badge-neutral">${esc(e.noticeType || 'Auto')}</span></td>
+                    <td>${esc(e.deviceCount || '—')}</td>
+                    <td>${fmtRelDate(e.date)}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>` : '';
+
+        stage.innerHTML = `
+          <section class="mail-list-pane">
+            <div class="pane-header">
+              <strong style="text-transform:capitalize;">${esc(state.mailView.replace('_',' '))} (${list.length})</strong>
+              <button id="btn-select-all" class="btn-ghost btn-sm">${state.selectedIds.size ? 'Clear' : 'Select All'}</button>
+            </div>
+            ${state.selectedIds.size ? `
+              <div class="bulk-bar">
+                <span>${state.selectedIds.size} selected</span>
+                <div style="display:flex; gap:4px;">
+                  <button class="btn btn-sm" id="bulk-archive">Archive</button>
+                  <button class="btn btn-sm" id="bulk-read">Mark Read</button>
+                  <button class="btn btn-danger btn-sm" id="bulk-trash">Trash</button>
+                </div>
+              </div>` : ''}
+            ${vaultRollup}
+            <div class="email-list">
+              ${list.map(e => {
+                const subj = state.renamedSubjects[e.id] || e.subject;
+                return `
+                  <div class="email-row ${e.unread ? 'unread' : ''} ${selected?.id === e.id ? 'selected' : ''}" data-email-id="${e.id}">
+                    <input type="checkbox" data-chk-id="${e.id}" ${state.selectedIds.has(e.id) ? 'checked' : ''} style="margin-top:3px; accent-color:var(--accent);" />
+                    <div class="row-main">
+                      <div class="row-top">
+                        <div class="row-sender truncate">
+                          <span class="truncate">${esc(e.displaySender)}</span>
+                          ${e.viaCC ? '<span class="badge badge-neutral" style="font-size:9.5px;">via CC</span>' : ''}
+                        </div>
+                        <span class="row-date">${fmtRelDate(e.date)}</span>
+                      </div>
+                      <div class="row-subject truncate">${esc(subj)}</div>
+                      <div class="row-snippet truncate">${esc(e.body.slice(0, 90))}</div>
+                      <div class="row-meta">
+                        ${e.stores.map(s => `<button class="store-pill" data-open-store="${s}">#${s}</button>`).join('')}
+                        ${e.slaRisk ? `<span class="badge badge-danger">SLA >${Math.floor(e.ageHours)}h</span>` : e.isAction ? '<span class="badge badge-warning">Action</span>' : ''}
+                        ${state.replyLaterIds.has(e.id) ? '<span class="badge badge-purple">Reply Later</span>' : ''}
+                        ${state.setAsideIds.has(e.id) ? '<span class="badge badge-accent">Set Aside</span>' : ''}
+                        ${state.waitingMap[e.id] ? '<span class="badge badge-warning">⏳ Waiting</span>' : ''}
+                        ${e.attachments?.length ? `<span class="badge badge-neutral">📎 ${e.attachments.length}</span>` : ''}
+                      </div>
+                    </div>
+                  </div>`;
+              }).join('') || '<div style="padding:24px; text-align:center; color:var(--text-muted);">No emails in this stream.</div>'}
+            </div>
+          </section>
+
+          <section class="reading-pane" id="reading-pane"></section>
+        `;
+
+        // Bind List Events
+        stage.querySelector('#btn-select-all')?.addEventListener('click', () => {
+          if (state.selectedIds.size) state.selectedIds.clear();
+          else list.forEach(e => state.selectedIds.add(e.id));
+          renderMainStage();
+        });
+        stage.querySelector('#bulk-archive')?.addEventListener('click', () => {
+          state.selectedIds.forEach(id => { const e = state.emails.find(x => x.id === id); if (e) e.archived = true; });
+          state.selectedIds.clear(); renderAll(); showToast('Archived selected threads');
+        });
+        stage.querySelector('#bulk-read')?.addEventListener('click', () => {
+          state.selectedIds.forEach(id => { const e = state.emails.find(x => x.id === id); if (e) e.unread = false; });
+          state.selectedIds.clear(); renderAll();
+        });
+        stage.querySelector('#bulk-trash')?.addEventListener('click', () => {
+          state.selectedIds.forEach(id => { const e = state.emails.find(x => x.id === id); if (e) e.trash = true; });
+          state.selectedIds.clear(); renderAll(); showToast('Moved selected threads to Trash');
+        });
+
+        stage.querySelectorAll('[data-chk-id]').forEach(chk => {
+          chk.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            if (chk.checked) state.selectedIds.add(chk.dataset.chkId);
+            else state.selectedIds.delete(chk.dataset.chkId);
+            renderMainStage();
+          });
+        });
+
+        stage.querySelectorAll('[data-email-id]').forEach(row => {
+          row.addEventListener('click', () => {
+            const e = state.emails.find(x => x.id === row.dataset.emailId);
+            if (e) {
+              state.selectedEmailId = e.id;
+              e.unread = false;
+              renderAll();
+            }
+          });
+        });
+
+        bindStorePills(stage);
+        renderReadingPane(selected);
+      }
+
+      function renderReadingPane(email) {
+        const pane = document.getElementById('reading-pane');
+        if (!pane) return;
+        if (!email) {
+          pane.innerHTML = `<div style="margin:auto; text-align:center; color:var(--text-muted); padding:24px;">Select an email to read or press <strong>c</strong> to compose.</div>`;
+          return;
+        }
+
+        const subj = state.renamedSubjects[email.id] || email.subject;
+        const note = state.notes[email.id] || '';
+        const isRL = state.replyLaterIds.has(email.id);
+        const isSA = state.setAsideIds.has(email.id);
+
+        pane.innerHTML = `
+          <div class="reading-toolbar">
+            <div style="display:flex; gap:4px; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" id="rp-reply">↩ Reply</button>
+              <button class="btn btn-sm" id="rp-reply-all">↩ All</button>
+              <button class="btn btn-sm" id="rp-forward">↪ Fwd</button>
+              <button class="btn btn-sm" id="rp-archive">📦 Archive</button>
+              <button class="btn btn-sm" id="rp-snooze">⏰ Snooze</button>
+              <button class="btn btn-sm ${isRL ? 'btn-primary' : ''}" id="rp-rl">🎯 Reply Later</button>
+              <button class="btn btn-sm ${isSA ? 'btn-primary' : ''}" id="rp-sa">📌 Set Aside</button>
+            </div>
+            <div style="display:flex; gap:4px; flex-wrap:wrap;">
+              <button class="btn btn-sm" id="rp-to-cal" title="Create Calendar Event from Email">📅 To Calendar</button>
+              <button class="btn btn-sm" id="rp-to-chat" title="Share to Google Chat">💬 Share to Chat</button>
+              <button class="btn btn-sm" id="rp-pin-task" title="Pin as Shift Task">✅ Pin Task</button>
+              <button class="btn btn-sm" id="rp-eml" title="Download .eml">⬇ .eml</button>
+              <button class="btn-icon" id="rp-star" title="Star">${email.starred ? '⭐' : '☆'}</button>
+              <button class="btn-icon" id="rp-trash" title="Trash" style="color:var(--danger);">🗑️</button>
+            </div>
+          </div>
+
+          <div class="reading-scroll">
+            <!-- Subject + Local Rename + Spy Pixel Shield -->
+            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <h2 style="font-size:17px; font-weight:700; letter-spacing:-0.2px;">${esc(subj)}</h2>
+                <button id="rp-rename-subj" class="btn-ghost btn-sm" title="Rename Subject Locally (HEY)">✏️ Rename</button>
+                ${email.trackersBlocked ? '<span class="badge badge-success">🛡️ Spy Pixel Blocked</span>' : ''}
+              </div>
+              <span style="font-size:11.5px; color:var(--text-muted); white-space:nowrap;">${new Date(email.date).toLocaleString()}</span>
+            </div>
+
+            <!-- Sender Row -->
+            <div style="display:flex; align-items:center; gap:8px; font-size:12.5px;">
+              <strong>${esc(email.displaySender)}</strong>
+              <span style="color:var(--text-muted);">&lt;${esc(email.senderEmail)}&gt;</span>
+              ${email.viaCC ? '<span class="badge badge-accent">Unmasked via Command Center</span>' : ''}
+            </div>
+
+            <!-- Field Ops Briefing Strip -->
+            ${(email.ticket || email.stores.length || email.tech || email.phone || email.installWindow) ? `
+              <div class="ops-briefing-strip">
+                ${email.ticket ? `<div class="ops-field"><span class="ops-field-label">Ticket</span><span class="mono" style="font-weight:700;">#${esc(email.ticket)}</span></div>` : ''}
+                ${email.stores.length ? `<div class="ops-field"><span class="ops-field-label">Store</span>${email.stores.map(s => `<button class="store-pill" data-open-store="${s}">#${s}</button>`).join(' ')}</div>` : ''}
+                ${email.tech ? `<div class="ops-field"><span class="ops-field-label">Tech</span><strong>${esc(email.tech)}</strong></div>` : ''}
+                ${email.installWindow ? `<div class="ops-field"><span class="ops-field-label">Window</span><span>${esc(email.installWindow)}</span></div>` : ''}
+                ${email.phone ? `<div class="ops-field"><span class="ops-field-label">POC</span><button class="btn btn-sm" data-copy-val="${esc(email.phone)}">📞 ${esc(email.phone)}</button></div>` : ''}
+              </div>` : ''}
+
+            <!-- Private Sticky Note (HEY) -->
+            <div class="sticky-note-box">
+              <div style="font-size:11px; font-weight:700; color:var(--warning);">📝 Private Sticky Note (Only visible to you)</div>
+              <textarea id="rp-sticky-note" rows="2" placeholder="Add a private shift note for this thread...">${esc(note)}</textarea>
+            </div>
+
+            <!-- Email Body -->
+            <div class="email-body-card">${esc(email.body)}</div>
+
+            <!-- Interactive Multi-Store Site Contact Table -->
+            ${email.siteContacts ? `
+              <div style="border:1px solid var(--border); border-radius:var(--radius-md); overflow:hidden;">
+                <div style="padding:8px 12px; background:var(--bg-secondary); font-weight:700; font-size:12px; border-bottom:1px solid var(--border);">📋 Interactive Site Contacts</div>
+                <table class="data-table">
+                  <thead><tr><th>Store</th><th>City</th><th>POC</th><th>Tech</th><th>Window</th><th>Actions</th></tr></thead>
+                  <tbody>
+                    ${email.siteContacts.map(c => `
+                      <tr>
+                        <td><button class="store-pill" data-open-store="${c.store}">#${c.store}</button></td>
+                        <td>${esc(c.city)}</td>
+                        <td>${esc(c.poc)}</td>
+                        <td>${esc(c.tech)}</td>
+                        <td>${esc(c.window)}</td>
+                        <td style="display:flex; gap:4px;">
+                          <button class="btn btn-sm" data-copy-val="${esc(c.phone)}">📞 Copy</button>
+                          <button class="btn btn-sm" data-pin-site="${esc(c.store)}" data-pin-poc="${esc(c.poc)}">📌 Pin</button>
+                        </td>
+                      </tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>` : ''}
+
+            <!-- Attachments -->
+            ${email.attachments?.length ? `
+              <div style="display:flex; flex-wrap:wrap; gap:8px; padding-top:8px; border-top:1px solid var(--border);">
+                ${email.attachments.map(a => `<span class="badge badge-neutral" style="padding:4px 10px;">📎 ${esc(a.name)} (${esc(a.size)})</span>`).join('')}
+              </div>` : ''}
+          </div>
+        `;
+
+        // Bind Reading Pane Actions
+        pane.querySelector('#rp-reply')?.addEventListener('click', () => openCompose({ to: email.senderEmail, subject: 'Re: ' + email.subject }));
+        pane.querySelector('#rp-reply-all')?.addEventListener('click', () => openCompose({ to: email.senderEmail, cc: 'command_center@rr-solutions.us', subject: 'Re: ' + email.subject }));
+        pane.querySelector('#rp-forward')?.addEventListener('click', () => openCompose({ subject: 'Fwd: ' + email.subject, body: `\n\n--- Forwarded ---\n${email.body}` }));
+        pane.querySelector('#rp-archive')?.addEventListener('click', () => { email.archived = true; renderAll(); showToast('Thread archived'); });
+        pane.querySelector('#rp-trash')?.addEventListener('click', () => { email.trash = true; renderAll(); showToast('Moved to Trash'); });
+        pane.querySelector('#rp-star')?.addEventListener('click', () => { email.starred = !email.starred; renderAll(); });
+        pane.querySelector('#rp-snooze')?.addEventListener('click', () => {
+          state.snoozedMap[email.id] = new Date(Date.now() + 4 * 3600000).toISOString();
+          persistPersonalState(); renderAll(); showToast('Snoozed for 4 hours');
+        });
+        pane.querySelector('#rp-rl')?.addEventListener('click', () => {
+          if (state.replyLaterIds.has(email.id)) state.replyLaterIds.delete(email.id);
+          else state.replyLaterIds.add(email.id);
+          persistPersonalState(); renderAll();
+        });
+        pane.querySelector('#rp-sa')?.addEventListener('click', () => {
+          if (state.setAsideIds.has(email.id)) state.setAsideIds.delete(email.id);
+          else state.setAsideIds.add(email.id);
+          persistPersonalState(); renderAll();
+        });
+        pane.querySelector('#rp-to-cal')?.addEventListener('click', () => {
+          openEventModal({
+            title: email.stores[0] ? `Store #${email.stores[0]} — ${subj.slice(0,45)}` : subj.slice(0,55),
+            location: email.stores[0] ? `Store #${email.stores[0]}` : '',
+            description: `From: ${email.displaySender}\nTicket: ${email.ticket || 'N/A'}\nTech: ${email.tech || 'TBD'}\nPOC: ${email.phone || 'N/A'}`
+          });
+        });
+        pane.querySelector('#rp-to-chat')?.addEventListener('click', () => {
+          const sp = state.chatSpaces[0]?.name;
+          if (!sp) return showToast('No Google Chat space available');
+          const msgText = `📧 Shared Email: "${subj}" (${email.stores.map(s => '#' + s).join(', ') || 'General'}) — From ${email.displaySender}`;
+          sendChatMessage(sp, msgText);
+          state.activeModule = 'chat';
+          state.activeChatSpace = sp;
+          renderAll();
+        });
+        pane.querySelector('#rp-pin-task')?.addEventListener('click', () => {
+          state.tasks.unshift({ id: 't-' + Date.now(), store: email.stores[0] || '', title: subj, priority: 'High', done: false });
+          persistPersonalState(); renderRightRail(); showToast('Pinned to Shift Tasks');
+        });
+        pane.querySelector('#rp-eml')?.addEventListener('click', () => {
+          const eml = `From: ${email.rawFrom}\r\nSubject: ${email.subject}\r\nDate: ${email.date}\r\n\r\n${email.body}`;
+          const blob = new Blob([eml], { type: 'message/rfc822' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `email_${email.id}.eml`;
+          a.click();
+        });
+        pane.querySelector('#rp-rename-subj')?.addEventListener('click', () => {
+          const cur = state.renamedSubjects[email.id] || email.subject;
+          const inp = document.createElement('input');
+          inp.className = 'input';
+          inp.value = cur;
+          inp.style.maxWidth = '420px';
+          const btn = pane.querySelector('#rp-rename-subj');
+          btn.replaceWith(inp);
+          inp.focus();
+          const save = () => {
+            if (inp.value.trim()) state.renamedSubjects[email.id] = inp.value.trim();
+            persistPersonalState(); renderAll();
+          };
+          inp.addEventListener('blur', save);
+          inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') save(); });
+        });
+        pane.querySelector('#rp-sticky-note')?.addEventListener('input', (ev) => {
+          state.notes[email.id] = ev.target.value;
+          persistPersonalState();
+        });
+        pane.querySelectorAll('[data-copy-val]').forEach(b => b.addEventListener('click', () => copyText(b.dataset.copyVal, `Copied ${b.dataset.copyVal}`)));
+        pane.querySelectorAll('[data-pin-site]').forEach(b => b.addEventListener('click', () => {
+          state.tasks.unshift({ id: 't-' + Date.now(), store: b.dataset.pinSite, title: `Check in with ${b.dataset.pinPoc} at Store #${b.dataset.pinSite}`, priority: 'High', done: false });
+          persistPersonalState(); renderRightRail(); showToast(`Pinned Store #${b.dataset.pinSite}`);
+        }));
+        bindStorePills(pane);
+      }
+
+      // -------------------- MODULE 2: GOOGLE CALENDAR --------------------
+      function renderCalendarModule(stage) {
+        const colors = { walmart: '#2563EB', gc: '#D97706', autozone: '#DC2626', musa: '#059669', internal: '#7C3AED' };
+        stage.innerHTML = `
+          <div class="module-container">
+            <div class="pane-header">
+              <strong>📅 Google Calendar — Today &amp; 7-Day Agenda (${state.calendarEvents.length})</strong>
+              <button id="cal-new-btn" class="btn btn-primary btn-sm">+ New Event</button>
+            </div>
+            <div class="module-scroll">
+              ${state.calendarEvents.map(ev => `
+                <div class="cal-event-card" style="border-left-color:${colors[ev.account] || '#2563EB'};">
+                  <div style="display:flex; flex-direction:column; gap:3px;">
+                    <strong style="font-size:13.5px;">${esc(ev.title)}</strong>
+                    <div style="font-size:12px; color:var(--text-secondary);">
+                      ${new Date(ev.start).toLocaleString([], { weekday:'short', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' })}
+                      ${ev.location ? ' • ' + esc(ev.location) : ''}
+                    </div>
+                    ${ev.description ? `<div style="font-size:11.5px; color:var(--text-muted);">${esc(ev.description)}</div>` : ''}
+                  </div>
+                  <div style="display:flex; gap:6px; flex-shrink:0;">
+                    ${ev.meetLink ? `<a href="${esc(ev.meetLink)}" target="_blank" class="btn btn-primary btn-sm">🎥 Join Meet</a>` : ''}
+                  </div>
+                </div>
+              `).join('') || '<p style="color:var(--text-muted);">No upcoming calendar events.</p>'}
+            </div>
+          </div>`;
+        stage.querySelector('#cal-new-btn')?.addEventListener('click', () => openEventModal());
+      }
+
+      // -------------------- MODULE 3: GOOGLE DOCS & SHEETS --------------------
+      function renderDocsModule(stage) {
+        const files = state.driveFiles.filter(f => {
+          if (state.docFilter === 'doc') return f.mimeType.includes('document');
+          if (state.docFilter === 'sheet') return f.mimeType.includes('spreadsheet');
+          return true;
+        });
+        const active = files.find(f => f.id === state.activeDocId) || files[0] || null;
+        if (active) state.activeDocId = active.id;
+
+        stage.innerHTML = `
+          <section class="mail-list-pane" style="width:340px;">
+            <div class="pane-header">
+              <strong>📄 Docs &amp; Sheets (${files.length})</strong>
+            </div>
+            <div class="email-list">
+              ${files.map(f => {
+                const isSheet = f.mimeType.includes('spreadsheet');
+                return `
+                  <div class="email-row ${active?.id === f.id ? 'selected' : ''}" data-doc-id="${f.id}">
+                    <span style="font-size:18px;">${isSheet ? '📊' : '📄'}</span>
+                    <div class="row-main">
+                      <div class="row-subject truncate" style="font-weight:600;">${esc(f.name)}</div>
+                      <div class="row-snippet">${esc(f.owner)} • Updated ${fmtRelDate(f.modifiedTime)}</div>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </section>
+          <section class="reading-pane">
+            ${active ? `
+              <div class="reading-toolbar">
+                <strong>${active.mimeType.includes('spreadsheet') ? '📊' : '📄'} ${esc(active.name)}</strong>
+                <div style="display:flex; gap:6px;">
+                  <button class="btn btn-sm" id="doc-copy-link">🔗 Copy Link</button>
+                  <button class="btn btn-sm" id="doc-attach-email">✉️ Attach to Email</button>
+                  <a href="${esc(active.webViewLink)}" target="_blank" class="btn btn-primary btn-sm">Open in Google ↗</a>
+                </div>
+              </div>
+              <div class="reading-scroll">
+                ${active.sheetRows ? `
+                  <table class="data-table">
+                    <thead><tr>${active.sheetRows[0].map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+                    <tbody>${active.sheetRows.slice(1).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+                  </table>` : `<div class="email-body-card" style="background:var(--bg-secondary); padding:16px; border-radius:8px; border:1px solid var(--border);">${esc(active.preview || 'Click "Open in Google" to view or edit the full live document.')}</div>`}
+              </div>
+            ` : '<div style="margin:auto; color:var(--text-muted);">Select a Google Doc or Sheet.</div>'}
+          </section>`;
+
+        stage.querySelectorAll('[data-doc-id]').forEach(el => el.addEventListener('click', () => {
+          state.activeDocId = el.dataset.docId;
+          renderMainStage();
+        }));
+        stage.querySelector('#doc-copy-link')?.addEventListener('click', () => copyText(active.webViewLink, 'Copied Drive link'));
+        stage.querySelector('#doc-attach-email')?.addEventListener('click', () => openCompose({ subject: active.name, body: `Sharing Workspace file:\n${active.name}\n${active.webViewLink}` }));
+      }
+
+      async function createWorkspaceDoc(type) {
+        const title = `${type === 'doc' ? 'R&R Ops Note' : 'R&R Tracker'} — ${new Date().toLocaleDateString()}`;
+        if (state.mode === 'live' && sessionToken) {
+          try {
+            const url = type === 'doc' ? 'https://docs.googleapis.com/v1/documents' : 'https://sheets.googleapis.com/v4/spreadsheets';
+            const body = type === 'doc' ? { title } : { properties: { title } };
+            const res = await apiFetch(url, { method: 'POST', body: JSON.stringify(body) });
+            const id = res.documentId || res.spreadsheetId;
+            const link = type === 'doc' ? `https://docs.google.com/document/d/${id}/edit` : `https://docs.google.com/spreadsheets/d/${id}/edit`;
+            state.driveFiles.unshift({ id, name: title, mimeType: type === 'doc' ? 'application/vnd.google-apps.document' : 'application/vnd.google-apps.spreadsheet', modifiedTime: new Date().toISOString(), webViewLink: link, owner: currentUserEmail });
+            state.activeDocId = id;
+            renderAll();
+            showToast(`Created live Google ${type === 'doc' ? 'Doc' : 'Sheet'}`);
+            return;
+          } catch { showToast('Live creation failed — check Drive/Docs permissions.'); return; }
+        }
+        const id = 'demo-' + Date.now();
+        state.driveFiles.unshift({
+          id, name: title,
+          mimeType: type === 'doc' ? 'application/vnd.google-apps.document' : 'application/vnd.google-apps.spreadsheet',
+          modifiedTime: new Date().toISOString(),
+          webViewLink: `https://docs.google.com/${type === 'doc' ? 'document' : 'spreadsheets'}/d/${id}`,
+          owner: 'You (Demo)',
+          preview: type === 'doc' ? `${title}\n\nCreated from GlanceMail Ultimate.` : undefined,
+          sheetRows: type === 'sheet' ? [['Store #', 'Status', 'Notes'], ['#940', 'Open', 'Created in GlanceMail']] : undefined
+        });
+        state.activeDocId = id;
+        renderAll();
+        showToast(`Created ${title}`);
+      }
+
+      // -------------------- MODULE 4: GOOGLE CHAT --------------------
+      function renderChatModule(stage) {
+        const space = state.chatSpaces.find(s => s.name === state.activeChatSpace);
+        const msgs = state.chatMessages[state.activeChatSpace] || [];
+
+        stage.innerHTML = `
+          <div class="module-container">
+            <div class="pane-header">
+              <strong>💬 ${esc(space?.displayName || 'Google Chat')}</strong>
+              <a href="https://chat.google.com" target="_blank" class="btn btn-sm">Open Google Chat ↗</a>
+            </div>
+            ${state.chatError ? `
+              <div style="margin:16px; padding:14px; border:1px solid var(--warning); background:var(--warning-soft); border-radius:8px; font-size:12.5px;">
+                <strong>Workspace Notice:</strong> ${esc(state.chatError)}
+              </div>` : ''}
+            <div class="chat-messages">
+              ${msgs.map(m => `
+                <div class="chat-msg">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong>${esc(m.sender)} <span style="font-weight:400; font-size:11px; color:var(--text-muted);">${fmtRelDate(m.time)}</span></strong>
+                    <button class="btn-ghost btn-sm" data-chat-pin="${esc(m.text)}">✅ Pin as Shift Task</button>
+                  </div>
+                  <div style="font-size:13px;">${esc(m.text)}</div>
+                </div>`).join('') || '<div style="color:var(--text-muted);">No messages in this space yet.</div>'}
+            </div>
+            <div class="chat-composer">
+              <input id="chat-input" class="input" placeholder="Message ${esc(space?.displayName || 'space')}..." />
+              <button id="chat-send-btn" class="btn btn-primary">Send</button>
+            </div>
+          </div>`;
+
+        const doSend = () => {
+          const inp = stage.querySelector('#chat-input');
+          if (!inp.value.trim() || !state.activeChatSpace) return;
+          sendChatMessage(state.activeChatSpace, inp.value.trim());
+          inp.value = '';
+          renderMainStage();
+        };
+        stage.querySelector('#chat-send-btn')?.addEventListener('click', doSend);
+        stage.querySelector('#chat-input')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') doSend(); });
+        stage.querySelectorAll('[data-chat-pin]').forEach(b => b.addEventListener('click', () => {
+          const txt = b.dataset.chatPin;
+          const store = (txt.match(/#(\d{3,5})/) || [])[1] || '';
+          state.tasks.unshift({ id: 't-' + Date.now(), store, title: txt.slice(0, 90), priority: 'Normal', done: false });
+          persistPersonalState(); renderRightRail(); showToast('Pinned Chat message to Shift Tasks');
+        }));
+      }
+
+      async function sendChatMessage(spaceName, text) {
+        if (!state.chatMessages[spaceName]) state.chatMessages[spaceName] = [];
+        state.chatMessages[spaceName].push({ id: 'cm-' + Date.now(), sender: currentUserEmail || 'You', time: new Date().toISOString(), text });
+        if (state.mode === 'live' && sessionToken) {
+          try {
+            await apiFetch(`https://chat.googleapis.com/v1/${spaceName}/messages`, { method: 'POST', body: JSON.stringify({ text }) });
+          } catch { showToast('Sent locally (Chat API write restricted)'); }
+        }
+      }
+
+      // -------------------- MODULE 5: ALL FILES HUB (HEY) --------------------
+      function renderFilesModule(stage) {
+        const rows = [];
+        state.emails.forEach(e => (e.attachments || []).forEach(a => rows.push({ name: a.name, source: `Email: ${e.displaySender}`, date: e.date, type: 'Attachment', size: a.size })));
+        state.driveFiles.forEach(f => rows.push({ name: f.name, source: `Drive: ${f.owner}`, date: f.modifiedTime, type: f.mimeType.includes('spreadsheet') ? 'Google Sheet' : 'Google Doc', link: f.webViewLink }));
+
+        stage.innerHTML = `
+          <div class="module-container">
+            <div class="pane-header"><strong>🗂️ All Files Hub (${rows.length} Attachments &amp; Drive Files)</strong></div>
+            <div class="module-scroll">
+              <table class="data-table">
+                <thead><tr><th>File Name</th><th>Type</th><th>Source</th><th>Date</th><th>Action</th></tr></thead>
+                <tbody>
+                  ${rows.map(r => `
+                    <tr>
+                      <td><strong>${esc(r.name)}</strong></td>
+                      <td><span class="badge badge-neutral">${esc(r.type)}</span></td>
+                      <td>${esc(r.source)}</td>
+                      <td>${fmtRelDate(r.date)}</td>
+                      <td>${r.link ? `<a href="${esc(r.link)}" target="_blank" class="btn btn-sm">Open ↗</a>` : `<span style="color:var(--text-muted);">${esc(r.size || '—')}</span>`}</td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      }
+
+      // -------------------- MODULE 6: FOCUS & REPLY (HEY) --------------------
+      function renderFocusModule(stage) {
+        const queue = state.emails.filter(e => state.replyLaterIds.has(e.id) && !e.trash);
+        const cur = queue[0];
+        stage.innerHTML = `
+          <div class="module-container">
+            <div class="pane-header">
+              <strong>🎯 Focus &amp; Reply Mode (${queue.length} remaining in queue)</strong>
+            </div>
+            <div class="module-scroll" style="max-width:740px; margin:0 auto; width:100%;">
+              ${cur ? `
+                <div class="utility-card" style="padding:18px; gap:12px;">
+                  <div style="display:flex; justify-content:space-between;">
+                    <strong>${esc(cur.displaySender)}</strong>
+                    <span style="color:var(--text-muted);">${fmtRelDate(cur.date)}</span>
+                  </div>
+                  <h3 style="font-size:16px;">${esc(state.renamedSubjects[cur.id] || cur.subject)}</h3>
+                  <div class="email-body-card" style="padding:12px; background:var(--bg-secondary); border-radius:8px;">${esc(cur.body)}</div>
+                  <textarea id="focus-reply-box" class="input" rows="5" placeholder="Write your focused reply to ${esc(cur.displaySender)}..."></textarea>
+                  <div style="display:flex; justify-content:flex-end; gap:8px;">
+                    <button id="focus-skip" class="btn">Skip</button>
+                    <button id="focus-send-next" class="btn btn-primary">Send Reply &amp; Next →</button>
+                  </div>
+                </div>` : '<div style="text-align:center; padding:40px; color:var(--text-muted);">🎉 Reply Later queue is empty! You are all caught up.</div>'}
+            </div>
+          </div>`;
+
+        stage.querySelector('#focus-send-next')?.addEventListener('click', () => {
+          const txt = stage.querySelector('#focus-reply-box').value.trim();
+          if (!txt) return showToast('Type a reply first.');
+          sendEmailWithUndo({ to: cur.senderEmail, subject: 'Re: ' + cur.subject, body: txt });
+          state.replyLaterIds.delete(cur.id);
+          persistPersonalState();
+          renderAll();
+        });
+        stage.querySelector('#focus-skip')?.addEventListener('click', () => {
+          state.replyLaterIds.delete(cur.id);
+          state.replyLaterIds.add(cur.id);
+          renderAll();
+        });
+      }
+
+      // -------------------- MODULE 7: THE SCREENER (HEY) --------------------
+      function renderScreenerModule(stage) {
+        const pending = getScreenerEmails();
+        stage.innerHTML = `
+          <div class="module-container">
+            <div class="pane-header"><strong>🛡️ The Screener — First-Time &amp; Unknown Senders (${pending.length})</strong></div>
+            <div class="module-scroll" style="max-width:760px;">
+              ${pending.map(e => `
+                <div class="cal-event-card" style="align-items:flex-start; flex-direction:column;">
+                  <div style="width:100%; display:flex; justify-content:space-between; align-items:center;">
+                    <div><strong>${esc(e.displaySender)}</strong> <span style="color:var(--text-muted);">&lt;${esc(e.senderEmail)}&gt;</span></div>
+                    ${e.trackersBlocked ? '<span class="badge badge-success">🛡️ Tracker Blocked</span>' : ''}
+                  </div>
+                  <div style="font-weight:600;">${esc(e.subject)}</div>
+                  <div style="font-size:12px; color:var(--text-muted);">${esc(e.body)}</div>
+                  <div style="display:flex; gap:8px; margin-top:6px;">
+                    <button class="btn btn-primary btn-sm" data-screen="in" data-sender="${esc(e.senderEmail)}">✅ Screen In (Signal)</button>
+                    <button class="btn btn-sm" data-screen="vault" data-sender="${esc(e.senderEmail)}">🗄️ Send to Vault</button>
+                    <button class="btn btn-danger btn-sm" data-screen="block" data-sender="${esc(e.senderEmail)}">🚫 Block Sender</button>
+                  </div>
+                </div>`).join('') || '<div style="padding:30px; color:var(--text-muted);">No unknown senders waiting in The Screener.</div>'}
+            </div>
+          </div>`;
+
+        stage.querySelectorAll('[data-screen]').forEach(b => b.addEventListener('click', () => {
+          state.screenerDecisions[b.dataset.sender] = b.dataset.screen;
+          persistPersonalState();
+          renderAll();
+          showToast(`Sender ${b.dataset.screen === 'in' ? 'screened into Signal Inbox' : b.dataset.screen === 'vault' ? 'routed to Auto-Notices Vault' : 'blocked'}`);
+        }));
+      }
+
+      // =========================================================================
+      // 7. UNIFIED SITE DOSSIER DRAWER (CROSS-WORKSPACE AGGREGATION)
+      // =========================================================================
+      function bindStorePills(root) {
+        root.querySelectorAll('[data-open-store]').forEach(btn => {
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            openSiteDossier(btn.dataset.openStore);
+          });
+        });
+      }
+
+      function openSiteDossier(storeNum) {
+        state.activeDossierStore = storeNum;
+        const drawer = document.getElementById('site-dossier-drawer');
+        drawer.classList.remove('hidden');
+
+        const matchEmails = state.emails.filter(e => e.stores.includes(storeNum));
+        const matchEvents = state.calendarEvents.filter(ev => `${ev.title} ${ev.location} ${ev.description}`.includes(storeNum));
+        const matchDocs = state.driveFiles.filter(f => `${f.name} ${f.preview || ''}`.includes(storeNum));
+        const matchChat = Object.values(state.chatMessages).flat().filter(m => m.text.includes(storeNum));
+
+        drawer.innerHTML = `
+          <div class="modal-header">
+            <span>🏢 Unified Site Dossier — Store #${esc(storeNum)}</span>
+            <button class="btn-icon" id="close-dossier">✕</button>
+          </div>
+          <div class="modal-body" style="flex:1;">
+            <div>
+              <div class="sidebar-section-title">✉️ Emails (${matchEmails.length})</div>
+              ${matchEmails.map(e => `
+                <div style="padding:8px; border:1px solid var(--border); border-radius:6px; margin-bottom:6px; cursor:pointer;" data-jump-email="${e.id}">
+                  <div style="font-weight:600; font-size:12px;">${esc(e.subject)}</div>
+                  <div style="font-size:11px; color:var(--text-muted);">${esc(e.displaySender)} • ${fmtRelDate(e.date)}</div>
+                </div>`).join('') || '<div style="font-size:11.5px; color:var(--text-muted);">No emails.</div>'}
+            </div>
+
+            <div>
+              <div class="sidebar-section-title">📅 Calendar Events (${matchEvents.length})</div>
+              ${matchEvents.map(ev => `
+                <div style="padding:8px; border:1px solid var(--border); border-radius:6px; margin-bottom:6px; font-size:12px;">
+                  <strong>${esc(ev.title)}</strong><br>
+                  <span style="color:var(--text-muted); font-size:11px;">${new Date(ev.start).toLocaleString()}</span>
+                </div>`).join('') || '<div style="font-size:11.5px; color:var(--text-muted);">No scheduled events.</div>'}
+            </div>
+
+            <div>
+              <div class="sidebar-section-title">📄 Docs &amp; Sheets (${matchDocs.length})</div>
+              ${matchDocs.map(d => `
+                <div style="padding:8px; border:1px solid var(--border); border-radius:6px; margin-bottom:6px; font-size:12px; display:flex; justify-content:space-between; align-items:center;">
+                  <span class="truncate">${esc(d.name)}</span>
+                  <a href="${esc(d.webViewLink)}" target="_blank" class="btn btn-sm">Open ↗</a>
+                </div>`).join('') || '<div style="font-size:11.5px; color:var(--text-muted);">No linked docs.</div>'}
+            </div>
+
+            <div>
+              <div class="sidebar-section-title">💬 Google Chat Mentions (${matchChat.length})</div>
+              ${matchChat.map(m => `
+                <div style="padding:8px; border:1px solid var(--border); border-radius:6px; margin-bottom:6px; font-size:12px;">
+                  <strong>${esc(m.sender)}</strong>: ${esc(m.text)}
+                </div>`).join('') || '<div style="font-size:11.5px; color:var(--text-muted);">No chat mentions.</div>'}
+            </div>
+          </div>
+        `;
+
+        drawer.querySelector('#close-dossier')?.addEventListener('click', () => drawer.classList.add('hidden'));
+        drawer.querySelectorAll('[data-jump-email]').forEach(el => el.addEventListener('click', () => {
+          state.activeModule = 'mail';
+          state.mailView = 'signal';
+          state.selectedEmailId = el.dataset.jumpEmail;
+          drawer.classList.add('hidden');
+          renderAll();
+        }));
+      }
+
+      // =========================================================================
+      // 8. COMPOSE DOCK, UNDO SEND, CALENDAR & EON RECAP MODALS
+      // =========================================================================
+      const SNIPPETS = {
+        'gc-eon': `Golden Corral DMB EON Update:\n- Store #: \n- Tech On-Site: \n- Displays Mounted: /5\n- Exceptions / RMA Needed: None\n- Photos Uploaded: Yes`,
+        'az-esc': `AutoZone AZNS Missing Equipment Escalation:\n- Store #: \n- Tech: \n- Missing Items: \n- Store POC & Phone: \nRequesting expedited replacement shipment.`,
+        'dispatch': `Tech Dispatch Confirmation:\n- Store #: \n- Assigned Tech: \n- Install Window: \nPlease confirm check-in upon arrival.`,
+        'readiness': `Store Readiness Check:\nConfirming hardware delivery, power/data drops, and night manager access for tonight's install window.`
+      };
+
+      function openCompose(prefill = {}) {
+        const dock = document.getElementById('compose-dock');
+        dock.classList.remove('hidden', 'minimized');
+        document.getElementById('cmp-to').value = prefill.to || '';
+        document.getElementById('cmp-cc').value = prefill.cc || '';
+        document.getElementById('cmp-bcc').value = prefill.bcc || '';
+        document.getElementById('cmp-subject').value = prefill.subject || '';
+        document.getElementById('cmp-editor').innerText = prefill.body || '';
+        document.getElementById('cmp-attachments-bar').innerHTML = '';
+        const driveSel = document.getElementById('cmp-drive-insert');
+        driveSel.innerHTML = '<option value="">+ Drive Link...</option>' + state.driveFiles.map(f => `<option value="${esc(f.webViewLink)}">${esc(f.name.slice(0,32))}</option>`).join('');
+      }
+
+      function sendEmailWithUndo({ to, cc = '', subject, body, remindNoReply = false }) {
+        let cancelled = false;
+        showToast(`Sending to ${to || 'recipient'}...`, 'Undo', () => {
+          cancelled = true;
+          showToast('Send cancelled');
+        }, 5000);
+
+        undoTimer = setTimeout(async () => {
+          if (cancelled) return;
+          const sentId = 'sent-' + Date.now();
+          state.emails.unshift(enrichEmail({
+            id: sentId, rawFrom: `You <${currentUserEmail || 'jmiller@rr-solutions.us'}>`,
+            subject: subject || '(No Subject)', date: new Date().toISOString(),
+            unread: false, starred: false, archived: false, trash: false, sent: true, attachments: [], body
+          }));
+          if (remindNoReply) {
+            state.waitingMap[sentId] = { dueAt: Date.now() + 4 * 3600000, label: 'Remind in 4h' };
+            persistPersonalState();
+          }
+          if (state.mode === 'live' && sessionToken && to) {
+            try {
+              const lines = [`To: ${to}`, cc ? `Cc: ${cc}` : '', `Subject: ${subject}`, 'Content-Type: text/plain; charset="UTF-8"', '', body].filter(Boolean).join('\r\n');
+              const raw = btoa(unescape(encodeURIComponent(lines))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+              await apiFetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', { method: 'POST', body: JSON.stringify({ raw }) });
+            } catch { showToast('Gmail API send error — check permissions.'); }
+          }
+          renderAll();
+        }, 5000);
+      }
+
+      function openEventModal(prefill = {}) {
+        document.getElementById('ev-title').value = prefill.title || '';
+        const start = new Date(Date.now() + 3600000);
+        const end = new Date(Date.now() + 7200000);
+        const toLocal = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+        document.getElementById('ev-start').value = toLocal(start);
+        document.getElementById('ev-end').value = toLocal(end);
+        document.getElementById('ev-location').value = prefill.location || '';
+        document.getElementById('ev-desc').value = prefill.description || '';
+        document.getElementById('modal-event').classList.remove('hidden');
+      }
+
+      function buildEonText(tpl = 'shift') {
+        const tasksText = state.tasks.filter(t => !t.done).map(t => `- ${t.store ? `[#${t.store}] ` : ''}${t.title}`).join('\n') || '- None';
+        const excText = state.emails.filter(e => e.isAction && !e.archived && !e.trash).map(e => `- ${e.stores[0] ? `[#${e.stores[0]}] ` : ''}${e.subject} (${e.displaySender})`).join('\n') || '- None';
+        if (tpl === 'gc') return `GOLDEN CORRAL FY26 DMB — EON RECAP (${new Date().toLocaleDateString()})\n\nOPEN ITEMS & REVISITS:\n${tasksText}\n\nACTIVE THREADS:\n${excText}`;
+        if (tpl === 'az') return `AUTOZONE AZNS — EXCEPTIONS REPORT (${new Date().toLocaleDateString()})\n\nFLAGGED EXCEPTIONS:\n${excText}\n\nSHIFT TASKS:\n${tasksText}`;
+        return `R&R SOLUTIONS — DAILY SHIFT HANDOFF (${new Date().toLocaleDateString()})\n\nACTIVE SHIFT TASKS:\n${tasksText}\n\nOPEN EXCEPTIONS:\n${excText}`;
+      }
+
+      // =========================================================================
+      // 9. COMMAND PALETTE (CMD+K)
+      // =========================================================================
+      function openCommandPalette() {
+        const modal = document.getElementById('modal-cmd');
+        const inp = document.getElementById('cmd-input');
+        modal.classList.remove('hidden');
+        inp.value = '';
+        renderCmdList('');
+        inp.focus();
+      }
+
+      function renderCmdList(query) {
+        const cmds = [
+          { label: '✉️ Compose New Email', kbd: 'C', fn: () => openCompose() },
+          { label: '📅 Switch to Google Calendar', kbd: '', fn: () => { state.activeModule = 'calendar'; renderAll(); } },
+          { label: '📄 Switch to Google Docs & Sheets', kbd: '', fn: () => { state.activeModule = 'docs'; renderAll(); } },
+          { label: '💬 Switch to Google Chat', kbd: '', fn: () => { state.activeModule = 'chat'; renderAll(); } },
+          { label: '🗂️ Open All Files Hub', kbd: '', fn: () => { state.activeModule = 'files'; renderAll(); } },
+          { label: '🎯 Launch Focus & Reply Queue', kbd: '', fn: () => { state.activeModule = 'focus'; renderAll(); } },
+          { label: '🛡️ Open The Screener', kbd: '', fn: () => { state.activeModule = 'screener'; renderAll(); } },
+          { label: '📋 Open 1-Click EON Recap Builder', kbd: '', fn: () => { document.getElementById('eon-textarea').value = buildEonText('shift'); document.getElementById('modal-eon').classList.remove('hidden'); } },
+          { label: '📅 Schedule New Calendar Event', kbd: '', fn: () => openEventModal() },
+          { label: '📄 Create New Google Doc', kbd: '', fn: () => { state.activeModule = 'docs'; createWorkspaceDoc('doc'); } },
+          { label: '📊 Create New Google Sheet', kbd: '', fn: () => { state.activeModule = 'docs'; createWorkspaceDoc('sheet'); } },
+          { label: '🏢 Open Site Dossier: Store #940', kbd: '', fn: () => openSiteDossier('940') },
+          { label: '🏢 Open Site Dossier: Store #10089', kbd: '', fn: () => openSiteDossier('10089') },
+          { label: '◐ Toggle Light / Dark Mode', kbd: '', fn: () => toggleTheme() },
+          { label: '🚪 Sign Out & Wipe Session', kbd: '', fn: () => openSignOutModal() }
+        ];
+        const q = query.trim().toLowerCase();
+        const filtered = cmds.filter(c => c.label.toLowerCase().includes(q));
+        const list = document.getElementById('cmd-list');
+        list.innerHTML = filtered.map((c, i) => `
+          <button class="cmd-item ${i === 0 ? 'active' : ''}" data-cmd-idx="${i}">
+            <span>${c.label}</span>
+            ${c.kbd ? `<span class="badge badge-neutral">${c.kbd}</span>` : ''}
+          </button>`).join('');
+        list.querySelectorAll('[data-cmd-idx]').forEach((b, i) => b.addEventListener('click', () => {
+          document.getElementById('modal-cmd').classList.add('hidden');
+          filtered[i].fn();
+        }));
+      }
+
+      // =========================================================================
+      // 10. SIGN OUT & WIPE, THEME & GLOBAL EVENTS
+      // =========================================================================
+      function openSignOutModal() {
+        document.getElementById('signout-user-label').textContent = state.mode === 'live' ? (currentUserEmail || 'Live Workspace') : 'Demo Workspace';
+        document.getElementById('chk-wipe-local').checked = false;
+        document.getElementById('modal-signout').classList.remove('hidden');
+      }
+
+      function executeSignOutAndWipe() {
+        const wipeLocal = document.getElementById('chk-wipe-local').checked;
+        if (sessionToken && window.google?.accounts?.oauth2?.revoke) {
+          try { google.accounts.oauth2.revoke(sessionToken, () => {}); } catch {}
+        }
+        if (wipeLocal && currentUserEmail) {
+          ['tasks','notes','renamed','screener','reply_later','set_aside','waiting','snoozed','drafts','labels','email_labels']
+            .forEach(s => localStorage.removeItem(uKey(s)));
+        }
+        sessionToken = null;
+        currentUserEmail = null;
+        state.mode = 'clean';
+        state.emails = [];
+        state.calendarEvents = [];
+        state.driveFiles = [];
+        state.chatSpaces = [];
+        state.chatMessages = {};
+        state.tasks = [];
+        document.getElementById('main-stage').innerHTML = '';
+        document.getElementById('context-sidebar').innerHTML = '';
+        document.getElementById('right-rail').innerHTML = '';
+        document.getElementById('site-dossier-drawer').classList.add('hidden');
+        document.getElementById('compose-dock').classList.add('hidden');
+        document.getElementById('modal-signout').classList.add('hidden');
+        document.getElementById('app-shell').classList.add('hidden');
+        document.getElementById('launch-screen').classList.remove('hidden');
+        showToast('Signed out & wiped RAM safely.');
+      }
+
+      function toggleTheme() {
+        const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', cur);
+        localStorage.setItem(THEME_KEY, cur);
+      }
+
+      function renderAll() {
+        updateRailBadges();
+        renderContextSidebar();
+        renderMainStage();
+        renderRightRail();
+      }
+
+      function initEvents() {
+        // Launch Screen
+        document.getElementById('btn-launch-live').addEventListener('click', startLiveOAuth);
+        document.getElementById('btn-launch-demo').addEventListener('click', () => {
+          state.mode = 'demo';
+          loadUserPersonalState('demo');
+          loadDemoWorkspace();
+          document.getElementById('launch-screen').classList.add('hidden');
+          document.getElementById('app-shell').classList.remove('hidden');
+          updateUserPill();
+          renderAll();
+          showToast('Loaded R&R Solutions Demo Workspace');
+        });
+
+        // App Rail
+        document.querySelectorAll('.rail-btn').forEach(btn => btn.addEventListener('click', () => {
+          state.activeModule = btn.dataset.module;
+          renderAll();
+        }));
+
+        // Topbar
+        document.getElementById('btn-toggle-sidebar').addEventListener('click', () => {
+          document.getElementById('context-sidebar').classList.toggle('mobile-hidden');
+        });
+        document.getElementById('btn-toggle-right-rail').addEventListener('click', () => {
+          state.rightRailOpen = !state.rightRailOpen;
+          renderRightRail();
+        });
+        document.getElementById('btn-theme-toggle').addEventListener('click', toggleTheme);
+        document.getElementById('btn-open-cmd').addEventListener('click', openCommandPalette);
+        document.getElementById('btn-new-event').addEventListener('click', () => openEventModal());
+        document.getElementById('btn-eon-recap').addEventListener('click', () => {
+          document.getElementById('eon-textarea').value = buildEonText('shift');
+          document.getElementById('modal-eon').classList.remove('hidden');
+        });
+        document.getElementById('btn-shortcuts').addEventListener('click', () => document.getElementById('modal-shortcuts').classList.remove('hidden'));
+        document.getElementById('btn-signout-open').addEventListener('click', openSignOutModal);
+        document.getElementById('btn-confirm-signout').addEventListener('click', executeSignOutAndWipe);
+
+        // Search
+        document.getElementById('global-search').addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          if (state.activeModule !== 'mail') state.activeModule = 'mail';
+          renderMainStage();
+        });
+
+        // Compose Dock
+        document.getElementById('btn-compose-min').addEventListener('click', () => document.getElementById('compose-dock').classList.toggle('minimized'));
+        document.getElementById('btn-compose-close').addEventListener('click', () => {
+          const to = document.getElementById('cmp-to').value.trim();
+          const subj = document.getElementById('cmp-subject').value.trim();
+          const body = document.getElementById('cmp-editor').innerText.trim();
+          if (to || subj || body) {
+            state.drafts.unshift({ id: 'dr-' + Date.now(), to, subject: subj, body, updatedAt: new Date().toISOString() });
+            persistPersonalState();
+            showToast('Draft saved');
+          }
+          document.getElementById('compose-dock').classList.add('hidden');
+          renderContextSidebar();
+        });
+        document.getElementById('btn-cmp-discard').addEventListener('click', () => document.getElementById('compose-dock').classList.add('hidden'));
+        document.getElementById('btn-toggle-cc').addEventListener('click', () => {
+          document.getElementById('cmp-cc-row').classList.toggle('hidden');
+          document.getElementById('cmp-bcc-row').classList.toggle('hidden');
+        });
+        document.querySelectorAll('[data-fmt]').forEach(b => b.addEventListener('click', () => document.execCommand(b.dataset.fmt)));
+        document.getElementById('cmp-snippet').addEventListener('change', (e) => {
+          if (SNIPPETS[e.target.value]) {
+            document.getElementById('cmp-editor').innerText += (document.getElementById('cmp-editor').innerText ? '\n\n' : '') + SNIPPETS[e.target.value];
+          }
+          e.target.value = '';
+        });
+        document.getElementById('cmp-drive-insert').addEventListener('change', (e) => {
+          if (e.target.value) document.getElementById('cmp-editor').innerText += `\n${e.target.value}`;
+          e.target.value = '';
+        });
+        document.getElementById('cmp-file-input').addEventListener('change', (e) => {
+          const bar = document.getElementById('cmp-attachments-bar');
+          [...e.target.files].forEach(f => {
+            const chip = document.createElement('span');
+            chip.className = 'badge badge-neutral';
+            chip.textContent = `📎 ${f.name}`;
+            bar.appendChild(chip);
+          });
+        });
+        document.getElementById('btn-cmp-send').addEventListener('click', () => {
+          const to = document.getElementById('cmp-to').value.trim();
+          const cc = document.getElementById('cmp-cc').value.trim();
+          const subject = document.getElementById('cmp-subject').value.trim();
+          const body = document.getElementById('cmp-editor').innerText.trim();
+          const remindNoReply = document.getElementById('cmp-remind-noreply').checked;
+          const sendLater = document.getElementById('cmp-send-later').value;
+          document.getElementById('compose-dock').classList.add('hidden');
+          if (sendLater !== 'now') return showToast(`Scheduled to send (${sendLater})`);
+          sendEmailWithUndo({ to, cc, subject, body, remindNoReply });
+        });
+
+        // Calendar Event Save
+        document.getElementById('btn-save-event').addEventListener('click', async () => {
+          const title = document.getElementById('ev-title').value.trim() || 'R&R Ops Event';
+          const start = new Date(document.getElementById('ev-start').value || Date.now()).toISOString();
+          const end = new Date(document.getElementById('ev-end').value || Date.now() + 3600000).toISOString();
+          const location = document.getElementById('ev-location').value.trim();
+          const description = document.getElementById('ev-desc').value.trim();
+
+          if (state.mode === 'live' && sessionToken) {
+            try {
+              await apiFetch('https://www.googleapis.com/calendar/v3/calendars/primary/events', {
+                method: 'POST',
+                body: JSON.stringify({ summary: title, location, description, start: { dateTime: start }, end: { dateTime: end } })
+              });
+            } catch { showToast('Saved locally (Calendar API write error)'); }
+          }
+          state.calendarEvents.unshift({ id: 'ev-' + Date.now(), title, start, end, location, description, account: 'internal' });
+          document.getElementById('modal-event').classList.add('hidden');
+          renderAll();
+          showToast('Event added to Google Calendar');
+        });
+
+        // EON Recap Modal
+        document.querySelectorAll('[data-eon-tpl]').forEach(b => b.addEventListener('click', () => {
+          document.getElementById('eon-textarea').value = buildEonText(b.dataset.eonTpl);
+        }));
+        document.getElementById('btn-eon-copy').addEventListener('click', () => copyText(document.getElementById('eon-textarea').value, 'Copied EON Recap'));
+        document.getElementById('btn-eon-doc').addEventListener('click', () => {
+          document.getElementById('modal-eon').classList.add('hidden');
+          state.activeModule = 'docs';
+          createWorkspaceDoc('doc');
+        });
+        document.getElementById('btn-eon-chat').addEventListener('click', () => {
+          const sp = state.chatSpaces[0]?.name;
+          if (sp) sendChatMessage(sp, document.getElementById('eon-textarea').value);
+          document.getElementById('modal-eon').classList.add('hidden');
+          state.activeModule = 'chat';
+          renderAll();
+          showToast('Posted EON Recap to Google Chat');
+        });
+        document.getElementById('btn-eon-email').addEventListener('click', () => {
+          const txt = document.getElementById('eon-textarea').value;
+          document.getElementById('modal-eon').classList.add('hidden');
+          openCompose({ to: 'command_center@rr-solutions.us', subject: `R&R Solutions EON Recap — ${new Date().toLocaleDateString()}`, body: txt });
+        });
+
+        // Command Palette Input & Modal Close Buttons
+        document.getElementById('cmd-input').addEventListener('input', (e) => renderCmdList(e.target.value));
+        document.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', () => {
+          document.getElementById(b.dataset.closeModal).classList.add('hidden');
+        }));
+
+        // Global Keyboard Shortcuts
+        document.addEventListener('keydown', (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCommandPalette(); return; }
+          if (e.key === 'Escape') {
+            ['modal-cmd','modal-event','modal-eon','modal-signout','modal-shortcuts'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            document.getElementById('site-dossier-drawer').classList.add('hidden');
+            return;
+          }
+          const typing = ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName) || document.activeElement.isContentEditable;
+          if (typing || state.mode === 'clean') return;
+
+          if (e.key === '/') { e.preventDefault(); document.getElementById('global-search').focus(); }
+          else if (e.key === '?') { document.getElementById('modal-shortcuts').classList.remove('hidden'); }
+          else if (e.key === 'c') { openCompose(); }
+          else if (state.activeModule === 'mail') {
+            const list = getFilteredEmails();
+            const idx = list.findIndex(x => x.id === state.selectedEmailId);
+            const cur = list[idx];
+            if (e.key === 'j' && idx < list.length - 1) { state.selectedEmailId = list[idx + 1].id; renderAll(); }
+            else if (e.key === 'k' && idx > 0) { state.selectedEmailId = list[idx - 1].id; renderAll(); }
+            else if (cur) {
+              if (e.key === 'e') { cur.archived = true; renderAll(); showToast('Archived'); }
+              else if (e.key === '#') { cur.trash = true; renderAll(); showToast('Trashed'); }
+              else if (e.key === 's') { cur.starred = !cur.starred; renderAll(); }
+              else if (e.key === 'l') { state.replyLaterIds.has(cur.id) ? state.replyLaterIds.delete(cur.id) : state.replyLaterIds.add(cur.id); persistPersonalState(); renderAll(); }
+              else if (e.key === 'b') { state.setAsideIds.has(cur.id) ? state.setAsideIds.delete(cur.id) : state.setAsideIds.add(cur.id); persistPersonalState(); renderAll(); }
+              else if (e.key === 'h') { state.snoozedMap[cur.id] = new Date(Date.now() + 4 * 3600000).toISOString(); persistPersonalState(); renderAll(); showToast('Snoozed 4h'); }
+              else if (e.key === 't') { state.tasks.unshift({ id:'t-'+Date.now(), store:cur.stores[0]||'', title:cur.subject, priority:'High', done:false }); persistPersonalState(); renderRightRail(); showToast('Pinned Shift Task'); }
+              else if (e.key === 'r') { openCompose({ to: cur.senderEmail, subject: 'Re: ' + cur.subject }); }
+              else if (e.key === 'a') { openCompose({ to: cur.senderEmail, cc: 'command_center@rr-solutions.us', subject: 'Re: ' + cur.subject }); }
+              else if (e.key === 'f') { openCompose({ subject: 'Fwd: ' + cur.subject, body: `\n\n--- Forwarded ---\n${cur.body}` }); }
+            }
+          }
+        });
+      }
+
+      // Bootstrap
+      const savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      document.getElementById('launch-client-id').value = localStorage.getItem(PUBLIC_CLIENT_ID_KEY) || DEFAULT_CLIENT_ID;
+      initEvents();
+    })();
+  </script>
+</body>
+</html>
